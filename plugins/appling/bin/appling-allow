@@ -14,7 +14,11 @@ rules = []
 for c in cmds:
     rules += [f"Bash({c})", f"Bash({c} *)"]
 rules += ["Bash(xcodebuild *)", "Bash(xcrun simctl *)", "Bash(xcrun xcresulttool *)",
-          "mcp__plugin_appling_xcodebuild"]
+          "mcp__plugin_appling_xcodebuild",
+          # Appling's own templates and docs, wherever Claude Code installed the plugin
+          "Read(~/.claude/plugins/cache/appling/**)",
+          # the shared skill library and graph
+          "Read(~/.appling/**)"]
 data = {}
 if os.path.exists(path):
     try:
@@ -30,7 +34,7 @@ with open(path + ".tmp", "w") as f:
     f.write("\n")
 os.replace(path + ".tmp", path)
 print(f"Allowed {len(added)} new rule(s) in {path}" if added else f"Already allowed in {path}")
-print("Covers: Appling's commands, xcodebuild, xcrun simctl, xcrun xcresulttool and the Appling Xcode MCP tools.")
+print("Covers: Appling's commands, xcodebuild, xcrun simctl, xcrun xcresulttool, the Appling Xcode MCP tools, and reading Appling's templates and library.")
 PY
 if [ -d "$root/.git" ] && ! git -C "$root" check-ignore -q .claude/settings.local.json 2>/dev/null; then
   echo "Tip: add .claude/settings.local.json to .gitignore; it holds your own settings."
