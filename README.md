@@ -213,4 +213,4 @@ The landing page is `site/index.html`, a single self-contained file. It's deploy
 
 ## License
 
-MIT
+Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). The license lets anyone use, change and share the code, including commercially; it doesn't grant use of the Appling name or logo.
