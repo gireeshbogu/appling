@@ -54,7 +54,9 @@ Check that it loaded: type `/appling:` in a session and the commands appear. Run
 
 ## First run
 
-1. **Add a UI test target, once per app.** In Xcode choose File > New > Target > UI Testing Bundle, with your app as the target to test. Appling proves every feature with a UI test, and it doesn't edit Xcode project files to add targets itself.
+1. **Add a UI test target, once per app.** Appling proves every feature with a UI test, and it doesn't edit Xcode project files to add targets itself.
+   - **New app:** in File > New > Project > iOS > App, set **Testing System** to "XCTest for Unit and UI Tests". Xcode won't let you continue until **Organization Identifier** is filled in: you don't look this up, you choose it. Use a reverse-domain name such as `com.yourname` (it only has to be unique if you publish to the App Store).
+   - **Existing app:** choose File > New > Target > UI Testing Bundle, with your app as the target to test.
 2. **Open your project folder in Terminal and start Claude Code** with `claude`.
 3. **Run `/appling:setup`.** Claude:
    - checks Xcode, the Simulator and Node
