@@ -39,7 +39,7 @@ n=$((n + 1))
 try="$tdir/$(printf 'try-%03d' "$n")"
 mkdir -p "$try/screens"
 
-cmd=(xcodebuild test ${container[@]+"${container[@]}"} -scheme "$APPLING_SCHEME" -destination "$dest" -resultBundlePath "$try/Result.xcresult")
+cmd=(xcodebuild test ${container[@]+"${container[@]}"} -scheme "$APPLING_SCHEME" -destination "$dest" -resultBundlePath "$try/Result.xcresult" -parallel-testing-enabled NO)
 [ -n "$only" ] && cmd+=("-only-testing:$only")
 cmd+=(${extra[@]+"${extra[@]}"})
 printf '%q ' "${cmd[@]}" > "$try/command.txt"; echo >> "$try/command.txt"
