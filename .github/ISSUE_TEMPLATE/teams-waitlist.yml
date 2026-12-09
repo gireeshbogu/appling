@@ -1,0 +1,38 @@
+name: Join the team waitlist
+description: Tell us your team would like Appling for teams. This issue is public, so don't include private details.
+title: "Team waitlist: "
+labels: ["teams-waitlist"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for your interest. Appling for teams isn't built yet, and your answers decide what we build first.
+        **This issue is public.** Leave out anything private, such as your email address or code.
+  - type: dropdown
+    id: size
+    attributes:
+      label: How many people build iPhone apps on your team?
+      options: ["Just me", "2-5", "6-20", "21-100", "More than 100"]
+    validations:
+      required: true
+  - type: dropdown
+    id: apps
+    attributes:
+      label: How many iPhone apps does your team work on?
+      options: ["1", "2-5", "6-20", "More than 20"]
+  - type: checkboxes
+    id: features
+    attributes:
+      label: Which would your team use?
+      options:
+        - label: One shared skill library, with review before a skill is shared
+        - label: Cloud Simulators that check skills on several iOS versions and devices
+        - label: Verified starter skills, updated for each iOS release
+        - label: Reports on reuse, tries and failing skills
+        - label: Single sign-on, audit log and private libraries
+        - label: Running it on our own servers
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else?
+      description: What would make this worth paying for, or what would stop you?

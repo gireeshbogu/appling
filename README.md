@@ -211,6 +211,10 @@ Appling keeps everything on your Mac as plain files and uploads nothing itself. 
 
 The landing page is `site/index.html`, a single self-contained file. It's deployed on Cloudflare Pages at https://appling-bpw.pages.dev, which rebuilds on every push to `main` (no build command, output directory `site`).
 
+## For teams (planned)
+
+The plugin stays free and open source. A paid service for teams is planned for the parts that need a server: one shared, reviewed skill library, cloud Simulators that check skills on more iOS versions and devices, verified starter skills, reports, and company controls such as single sign-on and audit logs. Nothing is built yet. If your team would use it, [join the waitlist](https://github.com/gireeshbogu/appling/issues/new?template=teams-waitlist.yml).
+
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). The license lets anyone use, change and share the code, including commercially; it doesn't grant use of the Appling name or logo.
