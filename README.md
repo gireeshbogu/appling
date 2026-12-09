@@ -205,6 +205,10 @@ Or turn on auto-update for the `appling` marketplace under **Marketplaces** in `
 
 Appling keeps everything on your Mac as plain files and uploads nothing itself. Past sessions and chat exports are read locally, and only when you agree. As with any Claude Code session, Claude sees the code and summaries it works with.
 
+## Landing page
+
+The landing page is `site/index.html`, a single self-contained file. To host it, point a static host such as Cloudflare Pages or Render at this repository with `site` as the output or publish directory and no build command.
+
 ## License
 
 MIT

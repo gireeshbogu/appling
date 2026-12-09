@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Appling: a learning loop for iPhone apps</title>
+<meta name="description" content="AI coding agents can remember notes, but they don't keep proven work. Appling turns building iPhone apps into practice, so every app you ship makes your agent better at the next one.">
+<meta property="og:title" content="Appling: every app you ship teaches the next one">
+<meta property="og:description" content="AI coding agents can remember notes, but they don't keep proven work. Appling turns building iPhone apps into practice, so every app you ship makes your agent better at the next one.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect width='26' height='26' rx='6' fill='%230D0D0D'/%3E%3Cpath d='M13 21V11M13 12C13 8 10 5.5 6 5.5c0 4 3 6.5 7 6.5zM13 14.5c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z' stroke='%23fff' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="claude:search" content="Minimal landing page for Appling, a practice loop that makes AI coding agents better at building iPhone apps with every app they ship: it builds each feature in the iPhone Simulator and records every try, saves what passed as tested skills with their lessons, and evolves better versions. An organic force-directed graph grows as six example apps (run tracker, language tutor, budget, food delivery, photo editor, travel planner) add 28 common iOS skills, while a realistic iPhone mockup plays native-looking screen recordings of key features: Face ID in the Dynamic Island, Apple Pay with a side-button double-click, a Live Activity on the Lock Screen and in the Dynamic Island, a HealthKit run, Home Screen widgets refreshing an on-device background cut-out and a boarding pass added to Apple Wallet. The graph and the phone move together: as each app joins the graph, the phone plays what it taught. Below, a three-step learning loop (try and record in the iPhone Simulator, save what passed as a skill, explore better versions) how to start from an app you already have (scanning its code and, with permission, past Claude Code sessions for candidate skills that are proven by tests before they are kept), a graph of everything learned, and how to try the Appling Claude Code plugin on a Mac.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/500.css">
+<style>
+/* VOICE: quiet, exact, confident; lots of white space
+   IDEA: an organic network: apps are hubs, skills cluster around them, shared skills sit between, and each skill plays on a real-looking iPhone
+   PICTURE: a force-directed graph with soft app groupings beside an iPhone that plays a native screen recording of the skill in focus
+   COLOUR and TYPE: white and near-black, greys for tries; Inter throughout, JetBrains Mono only for skill names; the phone uses the system font (SF on Apple devices)
+   LAYOUT: centered statement, then tree, phone and step list as one stage, then steps, library and evidence */
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#0D0D0F);--ink:light-dark(#0D0D0D,#ECECF1);--mute:light-dark(#5F5F6E,#A3A3B2);--faint:light-dark(#D9D9E0,#3A3A44);--line:light-dark(#E8E8EC,#26262D);--soft:light-dark(#F6F6F7,#17171B)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:600;letter-spacing:-.025em;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.navbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid transparent;transition:border-color .25s}
+.navbar.scrolled{border-bottom-color:var(--line)}
+html{scroll-padding-top:84px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+nav{display:flex;align-items:center;gap:24px;padding:18px max(5vw,16px);max-width:1300px;margin:0 auto;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:19px;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+nav .links{display:flex;gap:22px;margin-left:auto;align-items:center;flex-wrap:wrap}
+nav .links a{color:var(--mute);text-decoration:none;font-size:15px}
+nav .links a:hover{color:var(--ink)}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;background:var(--ink);color:var(--bg)!important;font-weight:500;font-size:15px;text-decoration:none}
+.hero{text-align:center;padding-top:clamp(40px,7vw,96px);padding-bottom:12px}
+.hero h1{font-size:clamp(36px,5.2vw,68px);line-height:1.04;max-width:900px;margin:0 auto}
+.hero p{font-size:clamp(17px,1.45vw,19px);color:var(--mute);max-width:620px;margin:20px auto 0}
+.hero .lede{text-wrap:pretty}
+.cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.ghost2{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);color:var(--ink);font-weight:500;font-size:15px;text-decoration:none}
+.ghost2:hover{background:var(--soft)}
+.hero .meta{font-size:13px;margin-top:12px}
+</style>
+<div class="navbar" id="navbar"><nav>
+<a class="logo" href="#top"><svg width="22" height="22" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 23V11M13 12C13 7 9 4 4 4c0 5 4 8 9 8zM13 15c0-5 4-8 9-8 0 5-4 8-9 8z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>appling</a>
+<div class="links"><a href="#how">How it works</a><a href="#skills">Skills</a><a href="#why">Why Appling</a><a href="#faq">FAQ</a><a href="#try">Try it</a><a href="https://github.com/gireeshbogu/appling" target="_blank" rel="noopener">GitHub</a><a class="pill" href="#try">Install</a></div>
+</nav></div>
+<header class="band hero" id="top">
+<h1>Every app you ship teaches the next one.</h1>
+<p class="lede">AI coding agents can remember your notes, but not what they've proven. Each new app still rebuilds the same features, rediscovers the same bugs and reuses old code with no proof it works. Appling turns building into practice, so every app you ship makes your agent better at the next one.</p>
+<div class="cta"><a class="pill" href="#try">Install Appling</a><a class="ghost2" href="https://github.com/gireeshbogu/appling" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>&nbsp;View on GitHub</a></div>
+<p class="meta">Free and open source · Claude Code plugin for Mac · Version 0.2</p>
+</header>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:clamp(24px,4vw,56px);align-items:start}
+@media (max-width:760px){nav{flex-wrap:nowrap;gap:12px;padding:14px 16px}nav .links a:not(.pill){display:none}nav .links{gap:0}nav .pill{min-height:40px;padding:0 16px;font-size:14px}}
+@media (max-width:900px){
+ .stage{gap:0}
+ .stage>div:first-child{display:contents}
+ .stage>div:first-child>.lbl:first-child{order:1}
+ #term{order:2}
+ .lbl2{order:3}
+ .gbar{order:4}
+ #tree{order:5}
+ .stage .hint2{order:6}
+ .dev{order:7;margin:30px 0 6px}
+ .steps{order:8}
+ .tree{height:380px}
+ .lbl3{text-align:left}
+}
+.lbl{font-size:13px;color:var(--mute);margin:0 0 10px;letter-spacing:.01em}
+.lbl2{margin-top:30px}
+.lbl3{align-self:stretch;text-align:center;margin-bottom:-4px}
+.dev{position:sticky;top:100px}
+@media (max-width:900px){.dev{position:static}}
+.gbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+#gstat{font-size:13px;color:var(--mute);min-height:20px}
+.ghost{all:unset;cursor:pointer;font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:0 14px;min-height:36px;display:inline-flex;align-items:center}
+.ghost:hover{color:var(--ink)}.ghost:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.tree{position:relative;height:540px;border:1px solid var(--line);border-radius:20px;overflow:hidden;touch-action:none}
+.tree canvas{position:absolute;inset:0;width:100%;height:100%}
+#tip{position:absolute;max-width:230px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--mute);box-shadow:0 8px 24px rgba(0,0,0,.08);pointer-events:none}
+#tip b{display:block;font:500 13px "JetBrains Mono",monospace;color:var(--ink);margin-bottom:3px}
+#tip span{display:block;margin-top:6px;font-size:12px}
+.hint2{font-size:12px;color:var(--mute);margin-top:8px}
+.steps{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px}
+.steps button{all:unset;box-sizing:border-box;display:block;width:100%;min-height:44px;padding:12px 14px;border-radius:12px;cursor:pointer;color:var(--mute);border:1px solid transparent}
+.steps button:hover{background:var(--soft)}
+.steps button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.steps b{display:block;font:500 13px "JetBrains Mono",monospace;color:inherit}
+.steps small{display:block;font-size:13px;line-height:1.4;margin-top:3px}
+.steps .bar{display:block;height:2px;background:var(--line);border-radius:2px;margin-top:10px;overflow:hidden}
+.steps .bar i{display:block;height:100%;background:var(--ink);transform-origin:left;transform:scaleX(0)}
+.steps button[aria-current=step]{color:var(--ink);background:var(--soft);border-color:var(--line)}
+.term{margin-top:0;border-radius:12px;background:#141416;overflow:hidden;box-shadow:0 0 0 .5px rgba(0,0,0,.5),0 22px 44px -22px rgba(0,0,0,.5);font:500 12.5px/1.55 "JetBrains Mono",ui-monospace,monospace;color:#D7D7DC}
+.tbar{position:relative;height:30px;display:flex;align-items:center;gap:7px;padding:0 12px;background:#242427;border-bottom:1px solid #050506}
+.tbar i{width:11px;height:11px;border-radius:50%;background:#FF5F57}.tbar i:nth-child(2){background:#FEBC2E}.tbar i:nth-child(3){background:#28C840}
+.ttl{position:absolute;left:0;right:0;text-align:center;font:500 12px Inter,system-ui,sans-serif;color:#9C9CA3;pointer-events:none}
+.tbody{height:214px;padding:10px 14px 12px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.tl{white-space:pre-wrap;overflow-wrap:anywhere}
+.tu{background:#26262A;border-radius:5px;padding:3px 8px;margin-bottom:6px;color:#fff}
+.td{color:#8D8D96}.tg{color:#5BD17B}.tx{color:#FF7B72}.ta{color:#E5926C}.tq{color:#7AB8FF}.pt{color:#7AB8FF}
+.op.on{color:#7AB8FF}
+.caret{display:inline-block;width:7px;height:14px;margin-left:1px;vertical-align:-2px;background:#D7D7DC;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (max-width:900px){.tbody{height:250px;font-size:11.5px}}
+.cap{font-size:14px;color:var(--mute);text-align:center;max-width:316px;min-height:44px;margin:0}
+@media (max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.tree{height:400px}}
+
+/* ---------- device ---------- */
+.dev{display:flex;flex-direction:column;align-items:center;gap:18px}
+.phone{position:relative;width:316px;height:652px;border-radius:60px;padding:3px;flex:none;
+  background:linear-gradient(145deg,#A4A4AB 0%,#55555B 7%,#2B2B2F 22%,#1D1D20 50%,#2E2E33 78%,#6A6A71 93%,#A9A9B0 100%);
+  box-shadow:0 60px 80px -50px rgba(0,0,0,.6),0 30px 60px -30px rgba(0,0,0,.35),inset 0 0 0 .5px rgba(255,255,255,.25)}
+.bezel{height:100%;border-radius:57px;background:#030304;padding:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.screen{position:relative;height:100%;border-radius:49px;overflow:hidden;background:#000;color:#111;isolation:isolate;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro",Inter,system-ui,sans-serif;font-size:12px;line-height:1.3;letter-spacing:-.005em;-webkit-font-smoothing:antialiased;font-feature-settings:"cv11"}
+.hw{position:absolute;width:4px;border-radius:2px}
+.hw.l{left:-2.5px;background:linear-gradient(90deg,#1A1A1D,#66666D 55%,#2A2A2E)}
+.hw.r{right:-2.5px;background:linear-gradient(270deg,#1A1A1D,#66666D 55%,#2A2A2E)}
+.hw.act{top:118px;height:28px}.hw.vup{top:168px;height:50px}.hw.vdn{top:228px;height:50px}.hw.side{top:178px;height:78px}.hw.camc{top:392px;height:44px;border-radius:2px;background:linear-gradient(270deg,#1A1A1D,#3E3E44 60%,#1A1A1D)}
+.glare{position:absolute;inset:0;z-index:40;pointer-events:none;border-radius:inherit;background:linear-gradient(118deg,rgba(255,255,255,.07) 0%,rgba(255,255,255,.02) 30%,rgba(255,255,255,0) 44%)}
+.rd{font-family:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif}
+.tn{font-variant-numeric:tabular-nums}
+.rl{display:inline-block}
+.g{color:#8A8A8E}.f10{font-size:10px}.f11{font-size:11px}
+.scr{position:absolute;inset:0;visibility:hidden;overflow:hidden}
+
+/* status bar, island, touches */
+.sbar{position:absolute;top:0;left:0;right:0;height:50px;display:grid;grid-template-columns:1fr 104px 1fr;align-items:center;font-weight:600;font-size:12.5px;z-index:20;pointer-events:none;color:#000}
+.sbar .st{justify-self:center;padding-left:10px;letter-spacing:-.01em}
+.sbar .sr{justify-self:center;display:flex;gap:4px;align-items:center;padding-right:6px}
+.screen.darkbar .sbar{color:#fff}
+.home{position:absolute;bottom:6px;left:50%;translate:-50% 0;width:102px;height:4px;border-radius:3px;background:#000;z-index:22}
+.screen.darkhome .home{background:#fff}
+.island{position:absolute;top:11px;left:50%;translate:-50% 0;width:92px;height:27px;border-radius:20px;background:#000;z-index:25;overflow:hidden;color:#fff}
+.island>div{position:absolute;inset:0;visibility:hidden}
+.i-fid{display:grid;place-items:center}
+.i-cmp{display:flex!important;align-items:center;justify-content:space-between;padding:0 9px 0 4px}
+.i-cmp .cr{font-size:12px;font-weight:600;color:#FF7A7A}
+.island>.i-exp{inset:0 auto auto 50%;translate:-50% 0;width:278px;height:134px;padding:16px 18px 0;display:grid;gap:10px;align-content:start}
+.touch{position:absolute;left:0;top:0;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:rgba(140,140,148,.5);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7),0 2px 10px rgba(0,0,0,.15);z-index:30;pointer-events:none;visibility:hidden}
+
+/* shared iOS bits */
+.ico{display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.3)}
+.gbtn{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#1C1C1E;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 3px 10px rgba(0,0,0,.07),inset 0 1px 0 #fff;flex:none}
+.gbtn.d{color:#fff;background:rgba(255,255,255,.13);box-shadow:inset 0 .5px 0 rgba(255,255,255,.4),inset 0 0 0 .5px rgba(255,255,255,.12)}
+.gbtn.wide{width:auto;padding:0 13px;border-radius:15px;font-size:12px;font-weight:600}
+.gl{background:rgba(255,255,255,.17);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:inset 0 .5px 0 rgba(255,255,255,.55),inset 0 0 0 .5px rgba(255,255,255,.16),0 6px 18px rgba(0,0,0,.08)}
+.glL{background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:0 0 0 .5px rgba(0,0,0,.07),0 10px 26px rgba(0,0,0,.10),inset 0 1px 0 #fff}
+.lt{font-size:25px;font-weight:700;letter-spacing:-.01em;margin:6px 2px 10px;color:#000}
+.grp{background:#fff;border-radius:16px;padding:0 12px}
+.rw{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;font-size:12px}
+.rw+.rw{box-shadow:inset 0 .5px 0 #E3E3E8}
+.lr{display:flex;align-items:center;gap:10px;padding:8px 0;position:relative}
+.lr+.lr::before{content:"";position:absolute;top:0;left:36px;right:-12px;height:.5px;background:#E3E3E8}
+.tile{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;flex:none}
+.wall{background:radial-gradient(90% 60% at 12% 10%,#FFB27A 0%,rgba(255,178,122,0) 62%),radial-gradient(80% 55% at 96% 34%,#E0619C 0%,rgba(224,97,156,0) 62%),radial-gradient(110% 70% at 40% 106%,#2C44B0 0%,rgba(44,68,176,0) 70%),linear-gradient(170deg,#71409F 0%,#2B2470 55%,#0F1334 100%)}
+
+/* home screen */
+.hm{position:absolute;inset:0;padding:58px 20px 0}
+.hrow2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.wg{height:116px;border-radius:21px;padding:11px 12px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 2px 12px rgba(0,0,0,.10);overflow:hidden}
+.wl,.app span{font-size:9px;color:#fff;text-align:center;font-weight:500;text-shadow:0 1px 3px rgba(0,0,0,.3)}
+.wl{margin-top:5px}
+.hicons{display:grid;grid-template-columns:repeat(4,47px);justify-content:space-between;margin-top:14px}
+.app{display:flex;flex-direction:column;align-items:center;gap:5px}
+.srch{position:absolute;left:0;right:0;margin:auto;width:max-content;bottom:95px;height:25px;padding:0 12px;border-radius:13px;display:flex;align-items:center;gap:4px;color:#fff;font-size:10.5px;font-weight:600}
+.dock{position:absolute;left:9px;right:9px;bottom:9px;height:74px;border-radius:38px;display:grid;grid-template-columns:repeat(4,1fr);place-items:center;padding:0 8px}
+.dt{width:9px;height:9px;border-radius:50%;background:#fff;display:block}
+.dt.today{background:rgba(255,255,255,0);box-shadow:inset 0 0 0 1.5px #fff}
+
+/* scene specifics */
+.card0{background:#fff;border-radius:18px;padding:13px 14px 14px}
+.seg{display:flex;gap:2px;height:7px;border-radius:4px;overflow:hidden;background:#E9E9EE;margin-top:12px}
+.seg i{display:block;height:100%;width:0}
+.mb{height:3px;border-radius:2px;background:#EEEEF1;margin-top:5px;overflow:hidden}
+.mb i{display:block;height:100%;width:0;border-radius:2px}
+.tabbar{position:absolute;left:14px;right:74px;bottom:22px;height:52px;border-radius:26px;display:flex;align-items:center;padding:4px;gap:2px}
+.ti{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:8.5px;font-weight:600;color:#1C1C1E;border-radius:22px}
+.ti.on{background:rgba(0,0,0,.06);color:#16804B}
+.tsrch{position:absolute;right:14px;bottom:22px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#1C1C1E}
+.trk{position:relative;height:5px;border-radius:3px;background:rgba(255,255,255,.2)}
+.tf{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#FF9A6B,#FF4D6D)}
+.scoot{position:absolute;top:50%;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,77,109,.35);display:grid;place-items:center}
+.la{position:absolute;left:10px;right:10px;bottom:106px;border-radius:26px;padding:13px 15px 11px;color:#fff;background:rgba(16,16,22,.42);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);box-shadow:inset 0 .5px 0 rgba(255,255,255,.3),inset 0 0 0 .5px rgba(255,255,255,.1)}
+.lbtn{position:absolute;bottom:30px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center}
+.sheet1{position:absolute;left:7px;right:7px;bottom:7px;border-radius:42px;padding:18px 16px 18px;z-index:6;background:rgba(250,250,252,.97);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 -10px 40px rgba(0,0,0,.18)}
+.sgrp{background:#fff;border-radius:16px;padding:0 12px;margin-top:12px}
+.srow{display:flex;align-items:center;gap:10px;padding:9px 0}
+.srow+.srow{box-shadow:inset 0 .5px 0 #E3E3E8}
+.wb{width:52px;height:52px;border-radius:50%;display:grid;place-items:center}
+.tl5{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:24px;font-size:8.5px;font-weight:600;color:#fff}
+.tg{position:relative;width:38px;height:22px;border-radius:11px;background:#E9E9EB;flex:none}
+.kn{position:absolute;top:2px;left:2px;width:22px;height:18px;border-radius:9px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2),0 0 0 .5px rgba(0,0,0,.04)}
+@media (max-width:380px){.dev{zoom:.86}}
+</style>
+<section class="band" id="stage" aria-label="What the developer types, the skill library Appling grows, and an iPhone showing what each skill does">
+<div class="wrap stage">
+<div>
+<p class="lbl">What you type</p>
+<div class="term" id="term" aria-hidden="true"><div class="tbar"><i></i><i></i><i></i><span class="ttl">~/Apps — claude</span></div><div class="tbody"></div></div>
+<p class="lbl lbl2">What Appling learns</p>
+<div class="gbar"><span id="gstat" aria-live="polite"></span><button class="ghost" id="replay" type="button">Replay</button></div>
+<div class="tree" id="tree"><canvas id="cv" role="img" aria-label="Organic graph: six example apps as hubs, 28 skills around them with tries as small dots, shared skills sitting between apps, and a new app connected to six skills"></canvas><div id="tip" hidden></div></div>
+<p class="hint2">Six example apps, built one after another. Each app is a hub, its skills sit around it, and the small dots are tries: coloured ones passed, grey ones failed. Drag any node, or hover a skill to read it.</p>
+<ol class="steps" id="steps"></ol>
+</div>
+<div class="dev">
+<p class="lbl lbl3">What the app does</p>
+<div class="phone" aria-hidden="true">
+<i class="hw l act"></i><i class="hw l vup"></i><i class="hw l vdn"></i><i class="hw r side" id="sidebtn"></i><i class="hw r camc"></i>
+<div class="bezel"><div class="screen" id="screen">
+
+<!-- Dynamic Island: rest, Face ID, compact and expanded Live Activity -->
+<div class="island" id="isl">
+ <div class="i-fid"><svg viewBox="0 0 64 64" width="56" height="56"><g class="brk"><path d="M6 20V12a6 6 0 0 1 6-6h8M44 6h8a6 6 0 0 1 6 6v8M58 44v8a6 6 0 0 1-6 6h-8M20 58h-8a6 6 0 0 1-6-6v-8" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round"/></g><g class="face"><path d="M22 24v5M42 24v5M32 26v12h-3M24 44c5 4 11 4 16 0" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g><circle class="okc" cx="32" cy="32" r="24" stroke="#fff" stroke-width="3.2" fill="none" stroke-dasharray="151" stroke-dashoffset="151" transform="rotate(-90 32 32)"/><path class="okp" d="M21 33l7.5 7.5L44 25" stroke="#fff" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="34" stroke-dashoffset="34"/></svg></div>
+ <div class="i-cmp"><span data-ico="bento" data-s="19" data-r="10"></span><span class="cr rd tn">8 min</span></div>
+ <div class="i-exp">
+  <div style="display:flex;align-items:center;gap:10px"><span data-ico="bento" data-s="36" data-r="10"></span><div><div style="font-size:12.5px;font-weight:600">Noodle Corner</div><div style="font-size:10.5px;opacity:.6">Kai is on the way</div></div><div class="rd tn" style="margin-left:auto;font-size:24px;font-weight:700;color:#FF7A7A;line-height:1">8<span style="font-size:12px;font-weight:600"> min</span></div></div>
+  <div class="trk"><i class="tf" style="width:64%"></i><span class="scoot" style="left:64%"></span></div>
+  <div style="display:flex;justify-content:space-between;font-size:9.5px;opacity:.6"><span>Picked up 9:37</span><span>Arriving 9:49</span></div>
+ </div>
+</div>
+
+<div class="sbar"><span class="st">9:41</span><span></span><span class="sr"><svg width="17" height="11" viewBox="0 0 17 11" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx=".8" fill="currentColor"/><rect x="4.6" y="5" width="3" height="6" rx=".8" fill="currentColor"/><rect x="9.2" y="2.6" width="3" height="8.4" rx=".8" fill="currentColor"/><rect x="13.8" y="0" width="3" height="11" rx=".8" fill="currentColor"/></svg><svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M1.4 4.1a8.8 8.8 0 0 1 12.2 0"/><path d="M3.8 6.6a5.3 5.3 0 0 1 7.4 0"/><circle cx="7.5" cy="9.3" r="1.2" fill="currentColor" stroke="none"/></svg><svg width="25" height="12" viewBox="0 0 25 12" aria-hidden="true"><rect x=".5" y=".5" width="21.5" height="11" rx="3.4" stroke="currentColor" fill="none" opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="2" fill="currentColor"/><path d="M23.2 4v4a2 2 0 0 0 0-4z" fill="currentColor" opacity=".45"/></svg></span></div>
+
+<!-- 0 · Face ID: a locked budget app -->
+<div class="scr" data-k="0">
+ <div class="app0" style="position:absolute;inset:0;background:#F2F2F7;padding:52px 14px 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;height:32px"><span class="gbtn"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="2" fill="none"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="gbtn"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span></div>
+  <div class="lt">Overview</div>
+  <div class="card0">
+   <div class="f10 g">Left to spend in December</div>
+   <div class="rd tn" style="font-size:33px;font-weight:700;letter-spacing:-.02em;line-height:1.12;margin-top:2px">$1,240</div>
+   <div class="f10 g">of $3,000 · 22 days left</div>
+   <div class="seg"><i data-w="38" style="background:#34C759"></i><i data-w="12" style="background:#0A84FF"></i><i data-w="20" style="background:#FF9F0A"></i></div>
+  </div>
+  <div style="font-size:13px;font-weight:600;margin:16px 4px 6px">Categories</div>
+  <div class="grp">
+   <div class="lr"><span class="tile" style="background:#34C759"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="19.5" r="1.5" fill="#fff"/><circle cx="17" cy="19.5" r="1.5" fill="#fff"/></svg></span><div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:12px"><span style="font-weight:500">Groceries</span><span class="tn">$372 <span class="g">of $600</span></span></div><div class="mb"><i data-w="62" style="background:#34C759"></i></div></div></div>
+   <div class="lr"><span class="tile" style="background:#0A84FF"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="14" rx="3" stroke="#fff" stroke-width="2.2" fill="none"/><path d="M6 10h12M9 21l1.5-4M15 21l-1.5-4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></span><div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:12px"><span style="font-weight:500">Transport</span><span class="tn">$70 <span class="g">of $200</span></span></div><div class="mb"><i data-w="35" style="background:#0A84FF"></i></div></div></div>
+   <div class="lr"><span class="tile" style="background:#FF9F0A"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v7a2 2 0 0 0 4 0V3M10 10v11M16.5 3c-1.7 0-2.7 2.2-2.7 5s1 4 2.7 4v9" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:12px"><span style="font-weight:500">Eating out</span><span class="tn">$162 <span class="g">of $200</span></span></div><div class="mb"><i data-w="81" style="background:#FF9F0A"></i></div></div></div>
+  </div>
+  <div class="tabbar glL">
+   <span class="ti on"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M12 4v8h8" stroke="currentColor" stroke-width="2.2" fill="none"/></svg>Overview</span>
+   <span class="ti"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M3 10h18M7 15h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Accounts</span>
+   <span class="ti"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Trends</span>
+  </div>
+  <span class="tsrch glL"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+ </div>
+ <div class="lock0" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(242,242,247,.35)">
+  <svg width="28" height="32" viewBox="0 0 30 34" aria-hidden="true"><rect x="3" y="14" width="24" height="18" rx="4.5" fill="#1C1C1E"/><path d="M8.5 14V9.5a6.5 6.5 0 0 1 13 0V14" stroke="#1C1C1E" stroke-width="3" fill="none"/></svg>
+  <div style="font-size:15px;font-weight:600;margin-top:12px">Tally is Locked</div>
+  <div style="font-size:11px;color:#6E6E73;margin-top:3px">Your budget is protected with Face ID.</div>
+  <div class="ub glL" style="margin-top:16px;font-size:12.5px;font-weight:600;color:#0A84FF;padding:9px 16px;border-radius:999px">Unlock with Face ID</div>
+ </div>
+</div>
+
+<!-- 1 · Apple Pay -->
+<div class="scr" data-k="1" style="background:#F2F2F7">
+ <div style="padding:52px 14px 0">
+  <div style="display:grid;grid-template-columns:30px 1fr 30px;align-items:center;height:32px"><span class="gbtn"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5L7.5 12l7.5 7.5" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b style="text-align:center;font-size:13px">Checkout</b><span></span></div>
+  <div style="display:flex;gap:11px;align-items:center;margin:14px 2px 12px">
+   <span style="width:46px;height:46px;border-radius:12px;flex:none;background:radial-gradient(circle at 50% 46%,#F6D7A2 0 29%,#C9452C 30% 38%,#F4EEE5 39% 100%);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08)"></span>
+   <div><div style="font-size:15px;font-weight:600">Noodle Corner</div><div class="f10 g">Delivery · 20–30 min · 1.2 km</div></div>
+  </div>
+  <div class="grp">
+   <div class="rw"><span><span class="g tn" style="margin-right:8px">1×</span>Spicy ramen</span><span class="tn">$14.00</span></div>
+   <div class="rw"><span><span class="g tn" style="margin-right:8px">1×</span>Gyoza, 6 pieces</span><span class="tn">$7.50</span></div>
+  </div>
+  <div class="grp" style="margin-top:10px">
+   <div class="rw"><span class="g">Subtotal</span><span class="tn">$21.50</span></div>
+   <div class="rw"><span class="g">Delivery</span><span class="tn">$3.00</span></div>
+   <div class="rw" style="font-weight:600"><span>Total</span><span class="tn">$24.50</span></div>
+  </div>
+  <div class="grp" style="margin-top:10px"><div class="rw">
+   <span style="width:34px;height:34px;border-radius:8px;flex:none;background:linear-gradient(0deg,transparent 45%,#fff 45% 55%,transparent 55%),linear-gradient(90deg,transparent 40%,#fff 40% 50%,transparent 50%),#E9E5DD;display:grid;place-items:center"><i style="width:9px;height:9px;border-radius:50%;background:#FF453A;box-shadow:0 0 0 2px #fff"></i></span>
+   <span style="flex:1"><span class="g f10" style="display:block">Deliver to</span>221 Market St, Apt 4</span>
+   <svg width="7" height="11" viewBox="0 0 7 11" aria-hidden="true"><path d="M1.5 1.5l4 4-4 4" stroke="#C4C4C7" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div></div>
+ </div>
+ <div class="paybtn" style="position:absolute;left:14px;right:14px;bottom:28px;height:46px;border-radius:23px;background:#000;color:#fff;display:grid;place-items:center;font-size:13.5px;font-weight:600">Pay with Apple Pay</div>
+ <div class="dim1" style="position:absolute;inset:0;background:rgba(0,0,0,.3);visibility:hidden;z-index:5"></div>
+ <div class="sheet1" style="visibility:hidden">
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:0 4px"><b style="font-size:16px;letter-spacing:-.01em">Apple Pay</b><span class="gbtn" style="width:26px;height:26px;background:#E9E9EE;box-shadow:none"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8" stroke="#6E6E73" stroke-width="1.6" stroke-linecap="round"/></svg></span></div>
+  <div class="sgrp">
+   <div class="srow"><span style="width:44px;height:29px;border-radius:5px;flex:none;position:relative;background:linear-gradient(135deg,#3A4F8F,#141E3D);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.2)"><i style="position:absolute;left:5px;top:9px;width:8px;height:6px;border-radius:1.5px;background:linear-gradient(135deg,#E8D08A,#B8973F)"></i><i style="position:absolute;right:5px;bottom:4px;font:600 5.5px/1 system-ui;color:#fff;font-style:normal;opacity:.85">4242</i></span><span style="flex:1"><span style="display:block;font-size:12px;font-weight:500">Everyday Card</span><span class="g f10">•••• 4242</span></span><svg width="7" height="11" viewBox="0 0 7 11" aria-hidden="true"><path d="M1.5 1.5l4 4-4 4" stroke="#C4C4C7" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+   <div class="srow"><span style="flex:1"><span class="g f10" style="display:block">Delivery</span><span style="font-size:11.5px">221 Market St, Apt 4</span></span><svg width="7" height="11" viewBox="0 0 7 11" aria-hidden="true"><path d="M1.5 1.5l4 4-4 4" stroke="#C4C4C7" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+   <div class="srow"><span style="flex:1"><span class="g f10" style="display:block">Contact</span><span style="font-size:11.5px">alex@example.com</span></span><svg width="7" height="11" viewBox="0 0 7 11" aria-hidden="true"><path d="M1.5 1.5l4 4-4 4" stroke="#C4C4C7" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:baseline;margin:14px 6px 0"><span class="g" style="font-size:9.5px;letter-spacing:.04em;text-transform:uppercase">Pay Noodle Corner</span><b class="rd tn" style="font-size:21px">$24.50</b></div>
+  <div style="position:relative;height:66px;margin-top:8px">
+   <div class="cnfA" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:11px;color:#3A3A3C"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="7" y="3" width="14" height="24" rx="3.5" stroke="#1C1C1E" stroke-width="1.8" fill="none"/><path d="M24.5 8.5v8" stroke="#0A84FF" stroke-width="2.8" stroke-linecap="round"/></svg>Confirm with Side Button</div>
+   <div class="cnfD" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:12px;font-weight:600;visibility:hidden"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle class="dc" cx="17" cy="17" r="14.5" stroke="#0A84FF" stroke-width="2.6" fill="none" stroke-dasharray="92" stroke-dashoffset="92" transform="rotate(-90 17 17)"/><path class="dk" d="M10.5 17.5l4.5 4.5 8.5-9" stroke="#0A84FF" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="20" stroke-dashoffset="20"/></svg>Done</div>
+  </div>
+ </div>
+ <div class="dbl" style="position:absolute;right:0;top:180px;display:flex;align-items:center;gap:9px;z-index:7;visibility:hidden"><span style="text-align:right;font-size:11.5px;font-weight:600;line-height:1.25;color:#000;background:rgba(255,255,255,.92);padding:6px 10px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.15)">Double Click<br>to Pay</span><i class="dbar" style="display:block;width:5px;height:50px;border-radius:3px 0 0 3px;background:#000"></i></div>
+</div>
+
+<!-- 2 · Live Activity -->
+<div class="scr" data-k="2">
+ <div class="home2 wall" style="position:absolute;inset:0"><div class="homeslot"></div></div>
+ <div class="lock2 wall" style="position:absolute;inset:0;color:#fff">
+  <svg style="position:absolute;top:48px;left:50%;translate:-50% 0" width="11" height="14" viewBox="0 0 30 34" aria-hidden="true"><rect x="3" y="14" width="24" height="18" rx="4.5" fill="#fff"/><path d="M8.5 14V9.5a6.5 6.5 0 0 1 13 0V14" stroke="#fff" stroke-width="3.4" fill="none"/></svg>
+  <div style="position:absolute;top:68px;left:0;right:0;text-align:center;font-size:13.5px;font-weight:600;opacity:.92">Wednesday, December 9</div>
+  <div class="tn" style="position:absolute;top:84px;left:0;right:0;text-align:center;font-size:88px;font-weight:700;letter-spacing:-.035em;line-height:1;color:rgba(255,255,255,.94);text-shadow:0 4px 30px rgba(40,10,80,.25)">9:41</div>
+  <div class="la">
+   <div style="display:flex;align-items:center;gap:10px"><span data-ico="bento" data-s="34"></span><div style="min-width:0"><div style="font-size:12.5px;font-weight:600">Noodle Corner</div><div style="font-size:10.5px;opacity:.75;white-space:nowrap"><span class="rl lat">Preparing your order</span></div></div><div style="margin-left:auto;text-align:right"><div style="font-size:9px;opacity:.65">Arriving</div><div class="rd tn" style="font-size:21px;font-weight:700;line-height:1.05"><span class="rl eta">9:53</span></div></div></div>
+   <div class="trk" style="margin-top:12px"><i class="tf"></i><span class="scoot"></span></div>
+   <div style="display:flex;justify-content:space-between;font-size:9px;opacity:.6;margin-top:7px"><span>Ordered</span><span>Picked up</span><span>At your door</span></div>
+  </div>
+  <span class="lbtn gl" style="left:40px"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v4l-2 3v11h-4V10L8 7z" stroke="#fff" stroke-width="1.9" fill="none" stroke-linejoin="round"/></svg></span>
+  <span class="lbtn gl" style="right:40px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7H8l1.5-2h5L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" stroke="#fff" stroke-width="1.9" fill="none"/><circle cx="12" cy="13" r="3.2" stroke="#fff" stroke-width="1.9" fill="none"/></svg></span>
+ </div>
+</div>
+
+<!-- 3 · HealthKit run -->
+<div class="scr" data-k="3" style="background:#F2EFE9">
+ <svg viewBox="0 0 294 380" style="position:absolute;left:0;top:0;width:294px;height:380px" aria-hidden="true">
+  <defs><linearGradient id="rg3" gradientUnits="userSpaceOnUse" x1="0" y1="330" x2="0" y2="40"><stop offset="0" stop-color="#30D158"/><stop offset=".55" stop-color="#FFD60A"/><stop offset="1" stop-color="#FF9F0A"/></linearGradient></defs>
+  <rect width="294" height="380" fill="#F2EFE9"/>
+  <g fill="#E9E5DC"><rect x="72" y="104" width="40" height="38" rx="3"/><rect x="132" y="104" width="78" height="38" rx="3"/><rect x="72" y="50" width="40" height="38" rx="3"/><rect x="230" y="104" width="60" height="38" rx="3"/><rect x="4" y="104" width="48" height="38" rx="3"/><rect x="4" y="50" width="48" height="38" rx="3"/><rect x="132" y="160" width="78" height="38" rx="3"/><rect x="4" y="160" width="108" height="34" rx="3"/></g>
+  <path d="M132 2h146v86H132z" fill="#CBE5BE" rx="6"/>
+  <text x="176" y="74" font-size="7.5" fill="#4E7D43" text-anchor="middle" font-family="-apple-system,Inter,sans-serif" font-weight="600">Dolores Park</text>
+  <path d="M-10 262C60 238 96 300 170 290S262 236 310 252V330C250 306 204 352 150 346S38 302-10 324Z" fill="#AED4F1"/>
+  <g fill="none" stroke-linecap="round"><g stroke="#E0DBD1" stroke-width="12"><path d="M-10 95H310M120-10V400M-10 205C80 200 200 216 310 192"/></g><g stroke="#fff" stroke-width="9"><path d="M-10 95H310M120-10V400M-10 205C80 200 200 216 310 192"/></g><g stroke="#fff" stroke-width="4.5"><path d="M60-10V250M220-10V260M-10 150H310M-10 42H310"/></g></g>
+  <g font-size="6.5" fill="#8E8E93" font-family="-apple-system,Inter,sans-serif" font-weight="500"><text x="250" y="92">18th St</text><text x="10" y="147">20th St</text><text x="124" y="270" transform="rotate(-90 124 270)">Valencia St</text></g>
+  <path class="routec" d="M120 330V150H220V95H60" stroke="#fff" stroke-width="8.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path class="route" d="M120 330V150H220V95H60" stroke="url(#rg3)" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle class="halo" cx="120" cy="330" r="9" fill="#0A84FF" opacity=".25"/>
+  <circle class="me" cx="120" cy="330" r="6.5" fill="#0A84FF" stroke="#fff" stroke-width="2.6"/>
+ </svg>
+ <div style="position:absolute;top:52px;left:14px;right:14px;display:flex;justify-content:space-between"><span class="gbtn"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5L7.5 12l7.5 7.5" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="gbtn"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4L3 11l7.5 2.5L13 21z" fill="#0A84FF"/></svg></span></div>
+ <div style="position:absolute;left:0;right:0;bottom:0;top:348px;background:#0B0B0C;border-radius:30px 30px 0 0;color:#fff;padding:8px 20px 0;box-shadow:0 -8px 24px rgba(0,0,0,.12)">
+  <i style="display:block;width:34px;height:4px;border-radius:2px;background:rgba(255,255,255,.25);margin:0 auto"></i>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:11px"><span style="display:flex;align-items:center;gap:7px"><span data-ico="stride" data-s="18"></span><b>Outdoor Run</b></span><span style="color:#30D158;font-size:10px;font-weight:600">● GPS</span></div>
+  <div class="rd tn clk" style="font-size:36px;font-weight:600;color:#FFD60A;letter-spacing:-.01em;line-height:1.15;margin-top:6px">0:15:12.04</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">
+   <div><div class="rd tn dist" style="font-size:22px;font-weight:600;line-height:1.1">2.65</div><div style="font-size:9px;color:#8E8E93;font-weight:600">KM</div></div>
+   <div><div class="rd tn" style="font-size:22px;font-weight:600;line-height:1.1">5'42"</div><div style="font-size:9px;color:#8E8E93;font-weight:600">PACE /KM</div></div>
+   <div><div class="rd tn" style="font-size:22px;font-weight:600;line-height:1.1;display:flex;align-items:center;gap:4px"><span class="hr">146</span><svg class="heart" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5-8-11.2A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 8 2.6C20 16 12 21 12 21z" fill="#FF375F"/></svg></div><div style="font-size:9px;color:#8E8E93;font-weight:600">BPM</div></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;margin-top:20px;padding:0 6px">
+   <div style="display:grid;justify-items:center;gap:5px;font-size:9.5px;color:#8E8E93"><span class="wb" style="background:rgba(255,214,10,.18)"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.3" fill="#FFD60A"/><rect x="14" y="5" width="4" height="14" rx="1.3" fill="#FFD60A"/></svg></span>Pause</div>
+   <div style="display:grid;justify-items:center;gap:5px;font-size:9.5px;color:#8E8E93"><span class="wb wend" style="background:rgba(255,69,58,.2)"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#FF453A" stroke-width="3.2" stroke-linecap="round"/></svg></span>End</div>
+  </div>
+ </div>
+ <div class="ban3" style="position:absolute;left:8px;right:8px;top:48px;border-radius:24px;padding:11px 13px;display:flex;gap:10px;align-items:center;z-index:6;visibility:hidden;background:rgba(246,246,248,.84);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 12px 30px rgba(0,0,0,.18),inset 0 .5px 0 #fff">
+  <span data-ico="stride" data-s="34"></span>
+  <div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px"><b>Run saved to Health</b><span style="color:#8E8E93;font-size:9.5px">now</span></div><div class="tn" style="font-size:10.5px;color:#3A3A3C;margin-top:2px">3.20 km · 18:24 · 152 bpm average</div></div>
+ </div>
+</div>
+
+<!-- 4 · Home Screen widgets -->
+<div class="scr" data-k="4"><div class="home4 wall" style="position:absolute;inset:0"><div class="homeslot"></div></div></div>
+
+<!-- 5 · On-device ML cut-out -->
+<div class="scr" data-k="5" style="background:#000;color:#fff">
+ <div style="position:absolute;top:52px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;z-index:3"><span class="gbtn d"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5L7.5 12l7.5 7.5" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span style="text-align:center"><b style="font-size:12.5px;display:block">Today</b><span style="font-size:9.5px;opacity:.6">9:12 AM</span></span><span class="gbtn d wide">Done</span></div>
+ <div class="ph5" style="position:absolute;left:0;right:0;top:94px;height:392px;background-color:#1C1C1E;background-image:linear-gradient(45deg,#2C2C2E 25%,transparent 25%,transparent 75%,#2C2C2E 75%),linear-gradient(45deg,#2C2C2E 25%,transparent 25%,transparent 75%,#2C2C2E 75%);background-size:14px 14px;background-position:0 0,7px 7px">
+  <div class="bg5" style="position:absolute;inset:0"><svg viewBox="0 0 294 392" width="294" height="392" aria-hidden="true">
+   <defs><linearGradient id="w5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EBCFAE"/><stop offset=".72" stop-color="#C99D74"/><stop offset="1" stop-color="#8E6A4E"/></linearGradient><linearGradient id="win5" x1="0" x2="1"><stop offset="0" stop-color="#FFF7E8" stop-opacity=".95"/><stop offset="1" stop-color="#FFF7E8" stop-opacity="0"/></linearGradient><linearGradient id="tb5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B57E52"/><stop offset="1" stop-color="#5E3B23"/></linearGradient><filter id="bk5" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter><filter id="bk5s" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="4"/></filter></defs>
+   <rect width="294" height="392" fill="url(#w5)"/>
+   <path d="M0 0h130L80 300H0z" fill="url(#win5)" opacity=".6" filter="url(#bk5)"/>
+   <rect x="196" y="120" width="86" height="150" rx="4" fill="#A97F5B" opacity=".55" filter="url(#bk5)"/>
+   <g filter="url(#bk5)" opacity=".85"><circle cx="238" cy="62" r="22" fill="#FFE9C2"/><circle cx="266" cy="128" r="13" fill="#FFD79A"/><circle cx="206" cy="104" r="9" fill="#FFF3DA"/><circle cx="36" cy="70" r="18" fill="#FFF3DE"/><circle cx="272" cy="36" r="9" fill="#FFE0A8"/></g>
+   <rect y="290" width="294" height="102" fill="url(#tb5)"/><rect y="288" width="294" height="3" fill="#D9A273" opacity=".8"/>
+   <ellipse cx="152" cy="302" rx="64" ry="8" fill="#2E1A0E" opacity=".5" filter="url(#bk5s)"/>
+  </svg></div>
+  <div class="fg5" style="position:absolute;inset:0"><svg viewBox="0 0 294 392" width="294" height="392" style="overflow:visible" aria-hidden="true">
+   <defs>
+    <linearGradient id="pot5" x1="0" x2="1"><stop offset="0" stop-color="#8E4428"/><stop offset=".35" stop-color="#DA8459"/><stop offset=".62" stop-color="#C46A45"/><stop offset="1" stop-color="#743620"/></linearGradient>
+    <linearGradient id="lfA" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2F6B3C"/><stop offset="1" stop-color="#84C987"/></linearGradient>
+    <linearGradient id="lfB" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1F4D2B"/><stop offset="1" stop-color="#5DA867"/></linearGradient>
+    <g id="lfa"><path d="M0 0C15-10 17-42 0-66C-17-42-15-10 0 0Z" fill="url(#lfA)"/><path d="M0-5V-58" stroke="#DDF2D4" stroke-opacity=".45" stroke-width="1.2"/></g>
+    <g id="lfb"><path d="M0 0C15-10 17-42 0-66C-17-42-15-10 0 0Z" fill="url(#lfB)"/><path d="M0-5V-58" stroke="#CFE9C6" stroke-opacity=".35" stroke-width="1.2"/></g>
+    <g id="plant">
+     <path d="M150 236Q122 200 94 170M150 236Q152 190 152 150M150 236Q178 205 207 178M150 236Q130 216 106 214M150 236Q172 220 194 222M150 236Q136 210 124 190M150 236Q166 210 178 192" stroke="#3B6E3E" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+     <use href="#lfb" transform="translate(106 214) rotate(-100) scale(.8)"/><use href="#lfb" transform="translate(194 222) rotate(100) scale(.8)"/>
+     <use href="#lfa" transform="translate(94 170) rotate(-48)"/><use href="#lfa" transform="translate(207 178) rotate(46)"/>
+     <use href="#lfb" transform="translate(124 190) rotate(-22) scale(.78)"/><use href="#lfb" transform="translate(178 192) rotate(26) scale(.78)"/>
+     <use href="#lfa" transform="translate(152 150) rotate(3) scale(1.08)"/>
+     <path d="M107 238h86l-10 63h-66z" fill="url(#pot5)"/><ellipse cx="150" cy="235" rx="44" ry="4.5" fill="#3A2618"/><rect x="102" y="229" width="96" height="14" rx="3" fill="#C9734C"/><rect x="102" y="229" width="96" height="3" rx="1.5" fill="#EBA47C" opacity=".8"/>
+    </g>
+    <filter id="glw5" x="-20%" y="-20%" width="140%" height="140%"><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/><feMorphology operator="dilate" radius="2.5"/><feGaussianBlur stdDeviation="4.5"/></filter>
+    <filter id="wh5"><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/></filter>
+    <mask id="pm5" maskUnits="userSpaceOnUse" x="0" y="0" width="294" height="392"><use href="#plant" filter="url(#wh5)"/></mask>
+    <linearGradient id="sw5" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+   </defs>
+   <use class="glow5" href="#plant" filter="url(#glw5)" opacity="0"/>
+   <use href="#plant"/>
+   <g mask="url(#pm5)"><rect class="sw5" x="-110" y="-20" width="80" height="440" fill="url(#sw5)" transform="skewX(-14)"/></g>
+  </svg></div>
+  <div class="menu5" style="position:absolute;left:0;right:0;margin:auto;width:max-content;top:40px;display:flex;border-radius:14px;overflow:hidden;font-size:11.5px;font-weight:500;white-space:nowrap;visibility:hidden;background:rgba(44,44,48,.72);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 .5px 0 rgba(255,255,255,.25)"><span style="padding:9px 13px">Copy</span><span style="padding:9px 13px;box-shadow:inset .5px 0 0 rgba(255,255,255,.2)">Share</span><span style="padding:9px 13px;box-shadow:inset .5px 0 0 rgba(255,255,255,.2)">Add Sticker</span></div>
+  <div class="ml5" style="position:absolute;left:0;right:0;margin:auto;width:max-content;bottom:14px;display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font-size:10px;font-weight:500;white-space:nowrap;visibility:hidden;background:rgba(28,28,30,.72);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 .5px 0 rgba(255,255,255,.2)"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" stroke="#fff" stroke-width="2" fill="none"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>On this iPhone · 0.4 s · nothing uploaded</div>
+ </div>
+ <div class="gl" style="position:absolute;left:14px;right:14px;bottom:26px;height:58px;border-radius:29px;display:grid;grid-template-columns:repeat(4,1fr);padding:5px;background:rgba(255,255,255,.1)">
+  <span class="tl5 cut"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6" stroke="currentColor" stroke-width="2" fill="none"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M3 3h3M3 3v3M21 3h-3M21 3v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Cut Out</span>
+  <span class="tl5"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 3.5v17" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>Adjust</span>
+  <span class="tl5"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v14h14M3 7h14v14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Crop</span>
+  <span class="tl5"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="5" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="15" cy="9" r="5" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="15" r="5" stroke="currentColor" stroke-width="2" fill="none"/></svg>Filters</span>
+ </div>
+</div>
+
+<!-- 6 · The next app -->
+<div class="scr" data-k="6" style="background:#F2F2F7">
+ <div style="padding:52px 14px 0">
+  <div style="display:flex;justify-content:flex-end;height:32px"><span class="gbtn wide" style="color:#0A84FF">Build</span></div>
+  <div class="lt" style="margin-bottom:2px">New App</div>
+  <div class="f11 g" style="margin:0 2px 12px">Capabilities from tested skills</div>
+  <div class="grp nl"></div>
+  <div class="done6" style="margin:14px 4px 0;font-size:11px;color:#3A3A3C;display:flex;gap:8px;align-items:flex-start;visibility:hidden"><span style="width:16px;height:16px;border-radius:50%;background:#34C759;display:grid;place-items:center;flex:none;margin-top:1px"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.2l2 2 4-4.4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>6 skills working, with their tests. Only what's new gets written from scratch.</span></div>
+ </div>
+</div>
+
+<!-- 7 · Wallet pass (travel planner) -->
+<div class="scr" data-k="7" style="background:#F2F2F7">
+ <div style="padding:52px 14px 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;height:32px"><span class="gbtn"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5L7.5 12l7.5 7.5" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="gbtn"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 8L12 3.5 16.5 8M6 11H5a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 5 21h14a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 19 11h-1" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+  <div class="lt" style="margin-bottom:0">Lisbon</div>
+  <div class="f11 g" style="margin:0 2px 12px">Dec 18 – 27 · Flight, hotel and 3 plans</div>
+  <div class="passslot"></div>
+  <div class="wbtn7" style="margin-top:12px;height:44px;border-radius:22px;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:600"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3.5" stroke="#fff" stroke-width="2" fill="none"/><path d="M3 10h18" stroke="#fff" stroke-width="2"/><circle cx="16.5" cy="14.8" r="1.5" fill="#fff"/></svg><span class="rl wbt">Add to Wallet</span></div>
+  <div class="grp" style="margin-top:12px"><div class="rw"><span style="display:flex;align-items:center;gap:10px"><span class="tile" style="background:#5E5CE6"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V7M3 13h18v6M21 13a4 4 0 0 0-4-4h-6v4" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span style="display:block;font-weight:500">Casa do Rio</span><span class="g f10">Check-in Dec 18, 3 PM</span></span></span><svg width="7" height="11" viewBox="0 0 7 11" aria-hidden="true"><path d="M1.5 1.5l4 4-4 4" stroke="#C4C4C7" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+ </div>
+ <div class="dim7" style="position:absolute;inset:0;background:rgba(0,0,0,.3);visibility:hidden;z-index:5"></div>
+ <div class="sheet7" style="position:absolute;left:0;right:0;top:44px;bottom:0;border-radius:38px 38px 0 0;background:#F2F2F7;z-index:6;padding:16px;visibility:hidden;box-shadow:0 -10px 40px rgba(0,0,0,.2)">
+  <div style="display:flex;justify-content:space-between;align-items:center"><span class="gbtn wide" style="color:#0A84FF;font-weight:500">Cancel</span><span class="add7 gbtn wide" style="color:#fff;background:#0A84FF;box-shadow:0 2px 8px rgba(10,132,255,.35)">Add</span></div>
+  <div class="big7" style="margin:30px auto 0;width:250px"><div class="passslot"></div></div>
+  <div class="f10 g" style="text-align:center;margin-top:16px">Wayfare · Boarding pass</div>
+ </div>
+ <div class="toast7" style="position:absolute;top:52px;left:0;right:0;margin:auto;width:max-content;display:flex;align-items:center;gap:7px;padding:9px 15px;border-radius:999px;font-size:12px;font-weight:600;color:#fff;z-index:8;visibility:hidden;background:rgba(28,28,30,.84);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 8px 24px rgba(0,0,0,.2)"><span style="width:16px;height:16px;border-radius:50%;background:#34C759;display:grid;place-items:center"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.2l2 2 4-4.4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Added to Wallet</div>
+</div>
+
+<div class="touch"></div>
+<div class="home"></div>
+<div class="glare"></div>
+</div></div>
+</div>
+<p class="cap" id="cap" aria-live="polite"></p>
+</div>
+</div>
+</section>
+
+<style>
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:28px 40px;padding-top:clamp(12px,2vw,24px)}
+.how h3{font-size:20px;margin-bottom:6px}
+.num{display:block;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;letter-spacing:.02em;margin-bottom:10px}
+.how>div{border-top:1px solid var(--line);padding-top:18px}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(20px,3vw,48px);border-top:1px solid var(--line);padding-top:clamp(28px,4vw,48px)}
+.try ol{margin:0;padding:0;list-style:none;display:grid;gap:14px;counter-reset:t}
+.try li{counter-increment:t;display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 12px;color:var(--mute)}
+.try li::before{content:counter(t);grid-row:span 2;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);font-size:13px;font-weight:600}
+.try li b{color:var(--ink);font-weight:600}
+.try li code+code{grid-column:2;margin-top:6px}
+.try code{display:block;font:500 13px/1.5 "JetBrains Mono",monospace;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--ink);overflow-wrap:anywhere}
+.try .dl{justify-self:start;margin-top:4px}
+.try .f{grid-column:2;font-size:13px}
+.try code.inl{display:inline;padding:1px 6px;border-radius:6px;font-size:12px}
+.try small a,.try .f a{color:var(--ink)}
+.try .guide{display:inline-block;margin-top:18px;font-weight:600;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.try .guide:hover{border-color:var(--ink)}
+.try small{display:block;color:var(--mute);font-size:14px;margin-top:14px}
+.how p{margin:0;color:var(--mute)}
+.sec-h{font-size:clamp(28px,3vw,40px);line-height:1.12;margin-bottom:12px}
+.sec-p{color:var(--mute);margin:0 0 28px;max-width:640px}
+.faq-wrap{border-top:1px solid var(--line);padding-top:clamp(28px,4vw,48px)}
+.faq{max-width:820px;margin-top:20px;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:44px;padding:16px 0;font-weight:600;font-size:17px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-weight:400;font-size:22px;color:var(--mute);flex:none}
+.faq details[open] summary::after{content:"–"}
+.faq summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.fa{padding:0 0 18px;color:var(--mute);max-width:720px}
+.fa p{margin:0 0 8px}
+.fa ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.fa li b,.fa .fh{color:var(--ink);font-weight:600}
+.fa a{color:var(--ink)}
+.fa code{font:500 13px "JetBrains Mono",monospace;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 5px;color:var(--ink)}
+.seeit{display:flex;justify-content:space-between;align-items:center;gap:16px 32px;flex-wrap:wrap;margin-top:36px;padding:22px 24px;border:1px solid var(--line);border-radius:18px}
+.seeit h3{font-size:18px;margin:0 0 4px}
+.seeit p{margin:0;color:var(--mute);max-width:640px}
+.seeit code{font:500 14px "JetBrains Mono",monospace;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 14px;white-space:nowrap}
+.vs-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(20px,3vw,48px);align-items:start;border-top:1px solid var(--line);padding-top:clamp(28px,4vw,48px)}
+.vs{border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.vr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.2fr);gap:12px;padding:13px 18px;font-size:14px}
+.vr+.vr{border-top:1px solid var(--line)}
+.vr span{color:var(--mute)}
+.vr span:last-child{color:var(--ink)}
+.vr b{font-weight:600}
+.vh{background:var(--soft);font-size:13px;font-weight:600}
+.vh span{color:var(--mute)!important}
+.anat-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(20px,3vw,48px);align-items:start}
+.anat{border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.ah{display:grid;gap:2px;padding:16px 18px;background:var(--soft);border-bottom:1px solid var(--line)}
+.ah b{font:500 16px "JetBrains Mono",monospace}
+.ah span{font-size:13px;color:var(--mute)}
+.ar{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:13px 18px}
+.ar+.ar{border-top:1px solid var(--line)}
+.ar b{font:500 13px/1.6 "JetBrains Mono",monospace}
+.ar p{margin:0;font-size:14px;color:var(--mute)}
+@media (max-width:480px){.ar{grid-template-columns:minmax(0,1fr);gap:2px}}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));column-gap:40px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.row b{font:500 14px "JetBrains Mono",monospace}
+.row span{font-size:13px;color:var(--mute);white-space:nowrap}
+.row p{grid-column:1/-1;margin:0;font-size:14px;color:var(--mute)}
+.ev{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:clamp(20px,3vw,48px);border-top:1px solid var(--line);padding-top:clamp(28px,4vw,48px)}
+.ev ul{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.ev li b{display:block;font-weight:600;color:var(--ink)}
+.ev li{color:var(--mute)}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-top:22px}
+</style>
+<section class="band" id="how"><div class="wrap">
+<h2 class="sec-h">How it works</h2>
+<p class="sec-p">Appling is designed as a learning loop for iPhone apps. The unit of work is one feature, such as "pay with Apple Pay". <b style="color:var(--ink);font-weight:600">You decide what to build and what counts as done. Appling does the trying, recording and remembering.</b></p>
+<div class="how">
+<div><span class="num">You</span><h3>Describe it</h3><p>Say what the feature should do in one sentence. Appling turns it into acceptance checks, and you confirm what "done" means before any code is written.</p></div>
+<div><span class="num">01</span><h3>Try and record</h3><p>Your agent builds one feature at a time in the iPhone Simulator, with a test. It records every try (the code, the screens, the logs) and keeps fixing until the test passes.</p></div>
+<div><span class="num">02</span><h3>Save what works</h3><p>What passed becomes a skill: its code, its test, the proof and the lessons from the failed tries. Every app you build shares one library, so the next app starts with it.</p></div>
+<div><span class="num">03</span><h3>Explore</h3><p>The agent tries better versions of a skill against the same test and keeps the winner. It also picks new features the library doesn't have yet and learns them.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="skills"><div class="wrap">
+<div class="anat-wrap">
+<div><h2 class="sec-h">What's in a skill</h2><p class="sec-p">A skill is a folder your agent reads before it writes a feature. It holds everything one app learned, so the next app doesn't learn it again. Here is one from the example apps.</p><p class="sec-p" style="margin:0">The graph above holds 28 skills like this across six apps. The more apps share a skill, the more often it has been tested.</p></div>
+<div class="anat">
+ <div class="ah"><b>/apple_pay</b><span>version 2 · simulator-tested</span><span>Used by Food delivery and Travel planner</span></div>
+ <div class="ar"><b>SKILL.md</b><p>What it does, how to add it to an app (capabilities, entitlements, the merchant ID), and what still needs a real iPhone.</p></div>
+ <div class="ar"><b>code/</b><p>The checkout code that passed, with this app's names swapped for placeholders.</p></div>
+ <div class="ar"><b>tests/</b><p>The UI test that proves it: pay, then the Done screen appears.</p></div>
+ <div class="ar"><b>proof/</b><p>3 tries, 2 failed, then passed. The screenshots and notes from every try.</p></div>
+ <div class="ar"><b>Lessons</b><p>Add the merchant ID before testing the sheet. Fake the payment sheet in UI tests with a launch argument, and check the real one on an iPhone.</p></div>
+ <div class="ar"><b>versions/v1</b><p>The version it replaced. Version 2 won with less code, using SwiftUI's Apple Pay button.</p></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="start"><div class="wrap">
+<h2 class="sec-h">Start with what you already have</h2>
+<p class="sec-p">Most people already have an app. Appling can start from it instead of from zero.</p>
+<div class="how">
+<div><span class="num">01</span><h3>It reads your app</h3><p>It scans the code for the iPhone features the app already has: Apple Pay, Face ID, widgets, HealthKit and more.</p></div>
+<div><span class="num">02</span><h3>It reads your past sessions</h3><p>With your OK, it reads your Claude Code history on this Mac for what you asked for and which errors kept coming back. A Claude data export works too.</p></div>
+<div><span class="num">03</span><h3>It proves before it keeps</h3><p>Everything it finds starts as a candidate. Appling runs or writes a test for each one, and only what passes becomes a skill.</p></div>
+</div>
+<div class="seeit"><div><h3>See what it learned</h3><p>Open a map like the one above, drawn from your own apps: every skill, every try, and what's still to prove. Memory is notes you read; this is learning you can see.</p></div><code>/appling:graph</code></div>
+</div></section>
+
+<section class="band" id="why"><div class="wrap vs-wrap">
+<div><h2 class="sec-h">Why not just use Claude or Codex?</h2><p class="sec-p">Appling runs on top of them. Claude or Codex is the developer; Appling is that developer's practice and proof across all your apps.</p><p class="sec-p" style="margin:0">These tools already have memory: Claude Code, for example, keeps notes about each project and reads them in every session. Appling works alongside that, but keeps something different. A note says what was learned; a skill is the working code, the test that proves it and the record of every try, shared across all your apps and replaced only when a better version passes the same test.</p></div>
+<div class="vs" role="table" aria-label="An AI coding tool with memory alone compared with the same tool using Appling">
+ <div class="vr vh" role="row"><span role="columnheader"></span><span role="columnheader">With memory alone</span><span role="columnheader">With Appling</span></div>
+ <div class="vr" role="row"><b role="rowheader">A failed try</b><span role="cell">Maybe a note about it</span><span role="cell">Recorded with the screens, logs and fix</span></div>
+ <div class="vr" role="row"><b role="rowheader">Working code</b><span role="cell">Stays in one app</span><span role="cell">Becomes a skill every app shares</span></div>
+ <div class="vr" role="row"><b role="rowheader">Reusing old code</b><span role="cell">Copy it and hope</span><span role="cell">Comes with its test and proof</span></div>
+ <div class="vr" role="row"><b role="rowheader">What the next app gets</b><span role="cell">Notes from this project</span><span role="cell">Tested skills from every app</span></div>
+ <div class="vr" role="row"><b role="rowheader">Improving a feature</b><span role="cell">When you ask</span><span role="cell">Versions compete on the same test</span></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap ev">
+<div><h2 class="sec-h">Why it should be faster</h2><p class="sec-p" style="margin:0">Most of an iPhone app is the same work as the last one: sign-in, payments, widgets, the App Store. Appling makes sure that work is done once, tested, and then reused. We still have to measure how much faster it is.</p></div>
+<ul>
+<li><b>It starts from working code</b>Every skill already passed a test in another app, so the agent adapts code that works instead of writing and debugging it from scratch.</li>
+<li><b>Mistakes aren't made twice</b>The lessons from failed tries travel with the skill, such as a missing Apple Pay merchant ID, so the next app avoids them.</li>
+<li><b>It sees why a try failed</b>Every try is recorded, so the agent fixes from the real screens, logs and errors instead of guessing. That should mean fewer tries and fewer tokens.</li>
+<li><b>Every app adds to the next</b>In the example above, the sixth app reuses 19 skills and writes only one new one. Shared skills get tested in more apps, and better versions replace older ones.</li>
+<li><b>How we'll prove it</b>Build the same app twice, with and without the library, and compare time, tokens, tries and bugs.</li>
+</ul>
+</div></section>
+<section class="band" id="try"><div class="wrap try">
+<div><h2 class="sec-h">Try it on your Mac</h2><p class="sec-p" style="margin:0">Appling is a free, open-source Claude Code plugin. It runs on your Claude account, so you don't need an API key. You need a Mac with Xcode, Node.js 18 or newer, and Claude Code.</p><small>Early version for testing: please report anything that breaks as a <a href="https://github.com/gireeshbogu/appling/issues" target="_blank" rel="noopener">GitHub issue</a>. The Simulator can't prove everything: Apple Pay, Face ID and the camera are faked in tests until you check them on a real iPhone.</small><a class="guide" href="https://github.com/gireeshbogu/appling#readme" target="_blank" rel="noopener">Read the full guide on GitHub →</a></div>
+<ol>
+<li><b>Install the plugin</b><code>claude plugin marketplace add gireeshbogu/appling</code><code>claude plugin install appling@appling</code><span class="f">Or <a href="https://github.com/gireeshbogu/appling/raw/main/download/appling.zip">download appling.zip</a> and run <code class="inl">claude --plugin-dir ~/Downloads/appling</code>.</span></li>
+<li><b>Add a UI test target to your app, once</b><span class="f" style="grid-column:2">In Xcode: File &gt; New &gt; Target &gt; UI Testing Bundle. Appling proves every feature with a UI test.</span></li>
+<li><b>Open your app's folder and start Claude Code</b><code>cd ~/Apps/YourApp &amp;&amp; claude</code></li>
+<li><b>Set up the project</b><code>/appling:setup</code></li>
+<li><b>Already have an app? Find what it can teach</b><code>/appling:import</code></li>
+<li><b>Describe a feature, confirm its checks, then it tries and records</b><code>/appling:feature Lock the app with Face ID</code></li>
+<li><b>Save what works: keep it as a skill for every app</b><code>/appling:save face-id-lock face_id_lock</code></li>
+<li><b>Explore: try better versions, or learn a new feature</b><code>/appling:evolve face-id-lock</code><code>/appling:practice</code></li>
+<li><b>See what it has learned</b><code>/appling:graph</code></li>
+</ol>
+</div></section>
+<section class="band" id="faq"><div class="wrap faq-wrap">
+<h2 class="sec-h">Questions</h2>
+<div class="faq">
+<details open><summary>Why would anyone need Appling?</summary><div class="fa"><p><b class="fh">The problem:</b> AI agents write apps fast and can remember notes, but they don't keep proven work. Each new app rebuilds the same features, hits the same bugs and reuses old code with no proof it works.</p><p><b class="fh">The solution:</b> Appling makes every app practice for the next. Each feature is built against checks you confirm, every try is recorded, and only what passes is kept as a skill that all your apps share.</p></div></details>
+<details><summary>Doesn't Claude already have memory?</summary><div class="fa"><p>Yes, and it helps. Claude remembers your preferences, and Claude Code keeps notes about each project. Appling works alongside that. The difference is proof: a note says what was learned, while a skill is working code with its test and the record of every try. Skills are shared across all your apps and improve when a better version passes the same test.</p></div></details>
+<details><summary>Can't I just write my own skill files?</summary><div class="fa"><p>You can. Most people don't, and hand-written skills describe code without proving it. Appling writes skills as a side effect of building, each with a test that passed, the lessons from every failed try, and a newer version only when it passes the same test.</p></div></details>
+<details><summary>Can it learn from my past chats?</summary><div class="fa"><p>From your past Claude Code sessions on this Mac, yes, if you agree: <code>/appling:import</code> reads them locally to find what you built and which errors kept coming back. Chats in the Claude app can be added from Claude's data export. What it finds stays a candidate until a test proves it.</p></div></details>
+<details><summary>Is it fully autonomous?</summary><div class="fa"><p>No. You decide what to build, confirm what "done" means, judge how it looks and approve what ships. The agent does the trying, recording and remembering, and stops to ask you after 5 failed tries.</p></div></details>
+<details><summary>Do I need an API key?</summary><div class="fa"><p>No. Appling is a Claude Code plugin that runs on your Claude account. You need a Mac with Xcode and an app with a UI test target.</p></div></details>
+<details><summary>What can't the Simulator test?</summary><div class="fa"><p>The real Apple Pay sheet, Face ID, the camera, Back Tap and health sensors. Tests use stand-ins for these, so skills that rely on them are marked simulator-tested until you check them on a real iPhone.</p></div></details>
+<details><summary>Where are my code and the library kept?</summary><div class="fa"><p>On your Mac, as plain files: each app's tries in its <code>.appling</code> folder, and the shared library in <code>~/.appling/library</code>. Past sessions are read on your Mac, and only when you say so. Appling uploads nothing itself; your AI tool sees the code it works on, as usual.</p></div></details>
+<details><summary>Is it free?</summary><div class="fa"><p>Yes. Appling is free and open source under the MIT license, on <a href="https://github.com/gireeshbogu/appling" target="_blank" rel="noopener">GitHub</a>. It runs on your existing Claude plan.</p></div></details>
+<details><summary>Does it only work with Claude?</summary><div class="fa"><p>Today it runs in Claude Code. The library is plain folders and text, so other AI coding tools could read the same skills later.</p></div></details>
+</div>
+</div></section>
+<div class="band" style="padding-top:0"><footer class="wrap"><span>Appling: a young apple tree, grown by grafting. <a href="https://github.com/gireeshbogu/appling" target="_blank" rel="noopener" style="color:inherit">GitHub</a></span><span>The apps, restaurant and numbers in the demo are examples.</span></footer></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const APPS=[{id:'run',label:'Run tracker',ini:'R',tx:-420,ty:-140},{id:'lang',label:'Language tutor',ini:'L',tx:0,ty:-215},{id:'budget',label:'Budget',ini:'B',tx:420,ty:-140},{id:'food',label:'Food delivery',ini:'F',tx:420,ty:160},{id:'photo',label:'Photo editor',ini:'P',tx:0,ty:235},{id:'travel',label:'Travel planner',ini:'T',tx:-420,ty:160}];
+const APPC={run:['#4E9F3D','#7CC46A'],lang:['#E07B39','#F0A066'],budget:['#2A8C78','#5BBFA9'],food:['#D4506A','#E8829A'],photo:['#7563D6','#9D8FEA'],travel:['#3B7FD4','#6EA6EA']};
+const appName=Object.fromEntries(APPS.map(a=>[a.id,a.label]));
+const ALL=APPS.map(a=>a.id);
+const lib=[
+['/sign_in_with_apple','Sign in with Apple, with a guest mode kept open.',ALL,'Accounts'],
+['/account_deletion','Delete the account inside the app, the way App Review expects.',ALL,'Accounts'],
+['/onboarding_permissions','A short welcome; camera, location and alerts asked only when needed.',ALL,'Design'],
+['/accessibility','VoiceOver labels, Dynamic Type and enough contrast.',ALL,'Design'],
+['/app_store_kit','Listing, screenshots, privacy answers and review notes.',ALL,'Shipping'],
+['/face_id_lock','Lock private data behind Face ID, key kept in the Keychain.',['budget','travel'],'Privacy'],
+['/keychain_secrets','Tokens and keys stored in the Keychain, never in plain files.',['budget','food','travel'],'Privacy'],
+['/apple_pay','Apple Pay checkout with the right merchant setup and receipts.',['food','travel'],'Payments'],
+['/in_app_purchase','Free tier and a subscription with StoreKit, restore included.',['lang','photo','run','budget'],'Payments'],
+['/wallet_passes','Boarding passes and tickets added to Apple Wallet.',['travel'],'Payments'],
+['/live_activity','Live progress on the Lock Screen and in the Dynamic Island.',['food','run','travel'],'System'],
+['/home_widgets','Home Screen and Lock Screen widgets that update in the background.',['run','lang','budget','travel'],'System'],
+['/push_notifications','Timely server pushes, with quiet hours.',['food','lang','travel'],'System'],
+['/siri_shortcuts','App Intents for Siri, Shortcuts and the Action button.',['run','lang','travel'],'System'],
+['/spotlight_search','App content findable from Spotlight.',['budget','travel'],'System'],
+['/share_sheet','Share a photo, trip or run through the system sheet.',['photo','travel','run'],'System'],
+['/healthkit_workout','Record workouts with heart rate and save them to Health.',['run'],'Sensors'],
+['/apple_watch_app','A companion Watch app that works on its own.',['run','lang'],'Sensors'],
+['/maps_location','Maps, routes and location asked only when needed.',['run','food','travel'],'Sensors'],
+['/camera_capture','A fast custom camera with focus and flash.',['photo','food','budget'],'Sensors'],
+['/photos_picker','Pick photos without asking for the whole library.',['photo','travel'],'Sensors'],
+['/haptics','Light, matching haptics for key moments.',['run','lang','photo'],'Design'],
+['/on_device_ml','Core ML and Vision on the iPhone: cut-outs, text, receipts.',['photo','lang','budget'],'AI'],
+['/speech_recognition','On-device speech to text for speaking practice.',['lang'],'AI'],
+['/background_audio','Audio that keeps playing when the screen locks.',['lang','run'],'Media'],
+['/cloudkit_sync','Sync across a person\'s devices with CloudKit.',['budget','travel','lang'],'Data'],
+['/offline_first','Works without a connection and syncs later.',['travel','run','lang'],'Data'],
+['/localization','Translations, plurals and right-to-left layouts.',['lang','travel','food'],'Design']];
+const usedBy=ids=>ids.length===APPS.length?'All six apps':ids.map(i=>appName[i]).join(', ');
+if(document.getElementById('lib'))document.getElementById('lib').innerHTML=lib.map(([n,d,ids,area])=>`<div class="row"><b>${esc(n)}</b><span>${esc(area)}</span><p>${esc(d)} Used by: ${esc(usedBy(ids))}.</p></div>`).join('');
+
+const S=[
+ {sc:3,app:'run',n:'/healthkit_workout',from:'Run tracker',d:'Tracks a run with GPS and heart rate, then saves it to Health.',cap:'App 1, a run tracker: GPS and heart rate during the run, saved to Health at the end.'},
+ {sc:0,app:'budget',n:'/face_id_lock',from:'Budget',d:'Opens private money data with Face ID. The key stays in the Keychain.',cap:'App 2, a budget: Face ID unlocks it from the Dynamic Island. The key never leaves the iPhone.'},
+ {sc:1,app:'food',n:'/apple_pay',from:'Food delivery',d:'Pays in one sheet, confirmed with a double-click.',cap:'App 3, food delivery: Apple Pay with a double-click of the side button.'},
+ {sc:2,app:null,n:'/live_activity',from:'Food delivery',d:'The order, live on the Lock Screen and in the Dynamic Island.',cap:'Same app: the order follows you from the Lock Screen into the Dynamic Island.'},
+ {sc:4,app:'lang',n:'/home_widgets',from:'Four apps',d:'Home Screen widgets that update without opening the app.',cap:'App 4, a language tutor, reuses the widget skill. All three widgets refresh on their own.'},
+ {sc:5,app:'photo',n:'/on_device_ml',from:'Photo editor',d:'Removes a photo background on the iPhone. Nothing is uploaded.',cap:'App 5, a photo editor: the background is cut out on the iPhone. Nothing is uploaded.'},
+ {sc:7,app:'travel',n:'/wallet_passes',from:'Travel planner',d:'Adds a boarding pass to Apple Wallet in one tap.',cap:'App 6, a travel planner, reuses Face ID, Apple Pay and Live Activities. Only Wallet passes are new.'},
+ {sc:6,app:'next',n:'Your next app',from:'',d:'Starts with six skills already working.',cap:'The next app starts with these six skills already switched on.'}];
+const ND=S.length-1;
+const NEXT=S.filter(x=>x.app!=='next'&&x.n!=='/wallet_passes');
+const stepsEl=document.getElementById('steps');
+stepsEl.innerHTML=S.map((s,i)=>`<li><button type="button" data-i="${i}"><b>${esc(s.n)}</b><small>${esc(s.d)}</small><span class="bar"><i></i></span></button></li>`).join('');
+const btns=[...stepsEl.querySelectorAll('button')],bars=btns.map(b=>b.querySelector('.bar i'));
+
+/* ---------- invented example apps, icons and the Home Screen ---------- */
+const AP={
+ stride:{n:'Stride',bg:'linear-gradient(160deg,#D8FF5A,#64CC38)',g:'<path d="M5 18c3.2 0 4.2-3.4 6.2-6.4S14.6 5.5 18 5.5" stroke="#0B2A12" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="18.2" cy="5.5" r="2.3" fill="#0B2A12"/><circle cx="5" cy="18" r="1.6" fill="#0B2A12"/>'},
+ parla:{n:'Parla',bg:'linear-gradient(160deg,#FFA24A,#EE432C)',g:'<path d="M4 6.6A2.6 2.6 0 0 1 6.6 4h10.8A2.6 2.6 0 0 1 20 6.6v6.8a2.6 2.6 0 0 1-2.6 2.6H11l-4.6 4v-4A2.6 2.6 0 0 1 4 13.4z" fill="#fff"/>'},
+ tally:{n:'Tally',bg:'linear-gradient(160deg,#33946A,#0E3B28)',g:'<rect x="5" y="12" width="3.2" height="7" rx="1.3" fill="#fff"/><rect x="10.4" y="8" width="3.2" height="11" rx="1.3" fill="#fff"/><rect x="15.8" y="4.5" width="3.2" height="14.5" rx="1.3" fill="#fff"/>'},
+ bento:{n:'Bento',bg:'linear-gradient(160deg,#FF6B6B,#D21F45)',g:'<path d="M3.5 11h17a8.5 8.5 0 0 1-17 0z" fill="#fff"/><path d="M8 3.5V8M12 2.8V8M16 3.5V8" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>'},
+ lumen:{n:'Lumen',bg:'linear-gradient(160deg,#9A88FF,#3A20C6)',g:'<path d="M12 3l2.2 6.3L20.5 11l-6.3 2.2L12 19.5l-2.2-6.3L3.5 11l6.3-1.7z" fill="#fff"/>'},
+ wayfare:{n:'Wayfare',bg:'linear-gradient(160deg,#4FC6FF,#0A62CF)',g:'<path d="M3 11.5L21 4l-6.5 17-3.2-7.2z" fill="#fff"/>'},
+ orbit:{n:'Orbit',bg:'linear-gradient(160deg,#36DFCB,#0B8A84)',g:'<circle cx="12" cy="12" r="3.8" fill="#fff"/><ellipse cx="12" cy="12" rx="9" ry="4.2" stroke="#fff" stroke-width="1.7" fill="none" transform="rotate(-25 12 12)"/>'},
+ folio:{n:'Folio',bg:'linear-gradient(160deg,#FFDB5C,#F29F00)',g:'<rect x="6" y="3.5" width="12" height="17" rx="2.2" fill="#fff"/><path d="M9 9h6M9 12.5h6M9 16h3.5" stroke="#F29F00" stroke-width="1.6" stroke-linecap="round"/>'}
+};
+const icon=(id,s,r)=>`<span class="ico" style="width:${s}px;height:${s}px;border-radius:${r??Math.round(s*.235)}px;background:${AP[id].bg}"><svg viewBox="0 0 24 24" width="${Math.round(s*.6)}" height="${Math.round(s*.6)}" aria-hidden="true">${AP[id].g}</svg></span>`;
+const homeHTML=()=>`<div class="hm">
+ <div class="hrow2">
+  <div class="hi"><div class="wg" style="background:rgba(255,255,255,.95);color:#111">
+   <div style="display:flex;justify-content:space-between;align-items:flex-start"><svg width="54" height="54" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="23" stroke="#EAF6D8" stroke-width="7" fill="none"/><circle class="ring" cx="28" cy="28" r="23" stroke="#5CC22E" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="144.5" stroke-dashoffset="55" transform="rotate(-90 28 28)"/></svg>${icon('stride',16,5)}</div>
+   <div><div class="rd tn" style="font-size:19px;font-weight:700;line-height:1;letter-spacing:-.02em"><span class="rl km">12.4</span><span style="font-size:11px;font-weight:600;color:#6E6E73"> km</span></div><div style="font-size:9px;color:#6E6E73;margin-top:3px">This week · goal 20</div></div>
+  </div><div class="wl">Stride</div></div>
+  <div class="hi"><div class="wg" style="background:linear-gradient(160deg,#FF9447,#E5402B);color:#fff">
+   <div style="display:flex;justify-content:space-between;align-items:center;font-size:9.5px;font-weight:600"><span>Spanish</span><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">${AP.parla.g}</svg></div>
+   <div><div class="rd tn" style="font-size:24px;font-weight:700;line-height:1;letter-spacing:-.02em">Day <span class="rl days">42</span></div><div style="font-size:9px;opacity:.85;margin-top:3px">Streak · 10 min today</div></div>
+   <div style="display:flex;gap:4px">${'<i class="dt"></i>'.repeat(6)}<i class="dt today"></i></div>
+  </div><div class="wl">Parla</div></div>
+ </div>
+ <div class="hi" style="margin-top:12px"><div class="wg" style="background:rgba(255,255,255,.95);color:#111">
+  <div style="display:flex;justify-content:space-between;align-items:center;font-size:9.5px;font-weight:600;color:#6E6E73"><span style="display:flex;align-items:center;gap:5px">${icon('tally',16,5)}December</span><span class="rl upd">Now</span></div>
+  <div style="line-height:1"><span class="rd tn" style="font-size:23px;font-weight:700;letter-spacing:-.02em"><span class="rl left">$1,240</span></span><span style="font-size:11px;color:#6E6E73;font-weight:500"> left to spend</span></div>
+  <div style="height:6px;border-radius:3px;background:#EEEEF1;overflow:hidden"><div class="bw" style="height:100%;width:62%;background:linear-gradient(90deg,#2E8B5E,#34C759);border-radius:3px"></div></div>
+  <div class="tn" style="display:grid;grid-template-columns:repeat(3,1fr);font-size:9px;color:#6E6E73"><span><b style="color:#111;font-weight:600">$372</b> Groceries</span><span><b style="color:#111;font-weight:600">$70</b> Transport</span><span><b style="color:#111;font-weight:600">$162</b> Eating out</span></div>
+ </div><div class="wl">Tally</div></div>
+ <div class="hicons">${['lumen','wayfare','orbit','folio'].map(a=>`<div class="hi app">${icon(a,47)}<span>${AP[a].n}</span></div>`).join('')}</div>
+ <div class="hi srch gl"><svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="#fff" stroke-width="3" fill="none"/><path d="M15.5 15.5l5 5" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>Search</div>
+ <div class="dock gl">${['stride','parla','tally','bento'].map(a=>`<div class="hi">${icon(a,47)}</div>`).join('')}</div>
+</div>`;
+document.querySelectorAll('.homeslot').forEach(e=>e.outerHTML=homeHTML());
+const qr=()=>{let z=7,c='';const r=()=>(z=(z*16807)%2147483647)/2147483647;
+  for(let y=0;y<21;y++)for(let x=0;x<21;x++){const cx=x<8?x:x>12?x-14:-9,cy=y<8?y:y>12?y-14:-9;let on;
+   if(cx>-9&&cy>-9&&!(x>12&&y>12)){on=cx>=0&&cx<7&&cy>=0&&cy<7&&Math.min(cx,6-cx,cy,6-cy)!==1}else on=r()<.5;
+   if(on)c+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}
+  return`<svg viewBox="0 0 21 21" width="100%" height="100%" shape-rendering="crispEdges" aria-hidden="true"><g fill="#111">${c}</g></svg>`};
+const QR=qr(),fld=(a,b,al='left')=>`<div style="text-align:${al}"><div style="font-size:7.5px;opacity:.75;letter-spacing:.06em">${a}</div><div style="font-size:12px;font-weight:600">${b}</div></div>`;
+const passHTML=()=>`<div style="border-radius:16px;background:linear-gradient(170deg,#1F7BE0,#0A4FA8);color:#fff;padding:12px 14px 14px;box-shadow:0 10px 24px rgba(10,80,170,.25),inset 0 .5px 0 rgba(255,255,255,.3)">
+ <div style="display:flex;justify-content:space-between;align-items:center"><span style="display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600">${icon('wayfare',22,6)}Wayfare</span>${fld('GATE','B12','right')}</div>
+ <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:12px"><div><div style="font-size:8.5px;opacity:.8">San Francisco</div><div class="rd" style="font-size:29px;font-weight:700;line-height:1">SFO</div></div><svg width="44" height="14" viewBox="0 0 44 14" style="margin-bottom:7px" aria-hidden="true"><path d="M2 7h33" stroke="#fff" stroke-opacity=".55" stroke-width="1.4" stroke-dasharray="2 3"/><path d="M33 1.5l9 5.5-9 5.5-1.2-1.2 4.2-4.3-4.2-4.3z" fill="#fff"/></svg><div style="text-align:right"><div style="font-size:8.5px;opacity:.8">Lisbon</div><div class="rd" style="font-size:29px;font-weight:700;line-height:1">LIS</div></div></div>
+ <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:6px;margin-top:12px">${fld('PASSENGER','Alex Kim')}${fld('SEAT','14A')}${fld('BOARDS','9:05','right')}</div>
+ <div style="margin:12px auto 0;width:82px;height:82px;background:#fff;border-radius:8px;padding:6px">${QR}</div>
+</div>`;
+document.querySelectorAll('.passslot').forEach(e=>e.outerHTML=passHTML());
+document.querySelectorAll('[data-ico]').forEach(e=>e.outerHTML=icon(e.dataset.ico,+e.dataset.s,e.dataset.r?+e.dataset.r:undefined));
+
+const capEl=document.getElementById('cap'),screen=document.getElementById('screen'),scrs=[...screen.querySelectorAll('.scr')];
+const isl=document.getElementById('isl'),fid=isl.querySelector('.i-fid'),cmp=isl.querySelector('.i-cmp'),iexp=isl.querySelector('.i-exp');
+const fFace=fid.querySelector('.face'),fBrk=fid.querySelector('.brk'),fOkc=fid.querySelector('.okc'),fOk=fid.querySelector('.okp');
+const touch=screen.querySelector('.touch'),stime=screen.querySelector('.sbar .st'),sideBtn=document.getElementById('sidebtn');
+const q=(k,sel)=>scrs[k].querySelector(sel),qa=(k,sel)=>[...scrs[k].querySelectorAll(sel)];
+
+const SK6=[['#30B0C7','<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1.5M15 9v1.5M12 9v4h-1M9.5 16c1.5 1 3.5 1 5 0" stroke="#fff" stroke-width="1.9" fill="none" stroke-linecap="round"/>'],
+ ['#1C1C1E','<rect x="3" y="6" width="18" height="13" rx="2.5" stroke="#fff" stroke-width="1.9" fill="none"/><path d="M3 10h18M7 15h4" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>'],
+ ['#FF9F0A','<rect x="3" y="9" width="18" height="7" rx="3.5" fill="#fff"/>'],
+ ['#FF2D55','<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="#fff"/>'],
+ ['#0A84FF','<rect x="4" y="4" width="7" height="7" rx="2" fill="#fff"/><rect x="13" y="4" width="7" height="7" rx="2" fill="#fff"/><rect x="4" y="13" width="16" height="7" rx="2" fill="#fff"/>'],
+ ['#AF52DE','<path d="M10 3l1.8 5.2L17 10l-5.2 1.8L10 17l-1.8-5.2L3 10l5.2-1.8zM18 14l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9z" fill="#fff"/>']];
+const SKN=['/face_id_lock','/apple_pay','/live_activity','/healthkit_workout','/home_widgets','/on_device_ml'];
+q(6,'.nl').innerHTML=NEXT.map(s=>{const i=SKN.indexOf(s.n);return`<div class="ni lr"><span class="tile" style="background:${SK6[i][0]}"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">${SK6[i][1]}</svg></span><div style="flex:1;min-width:0"><div style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.n)}</div><div class="g" style="font-size:9.5px">from ${esc(s.from)}</div></div><span class="tg"><i class="kn"></i></span></div>`}).join('');
+
+/* ---------- motion helpers: iOS-like springs, touches, Face ID, number rolls ---------- */
+const spr=b=>{const z=1-b,w=7/z;if(b<=0)return t=>t>=1?1:1-Math.exp(-w*t)*(1+w*t);const r=Math.sqrt(1-z*z),wd=w*r;return t=>t>=1?1:1-Math.exp(-z*w*t)*(Math.cos(wd*t)+z/r*Math.sin(wd*t))};
+const S0=spr(0),S1=spr(.18),S2=spr(.32);
+const at=el=>{let x=el.offsetWidth/2,y=el.offsetHeight/2,e=el;while(e&&e!==screen){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}return[x,y]};
+function base(tl){return tl.set(isl,{width:92,height:27,borderRadius:20}).set([fid,cmp,iexp],{autoAlpha:0}).set(touch,{autoAlpha:0}).set(stime,{autoAlpha:1}).set(sideBtn,{x:0})}
+function tap(tl,[x,y],t,hold=.1){return tl.set(touch,{left:x,top:y,scale:.6,autoAlpha:0},t).to(touch,{autoAlpha:1,scale:1,duration:.12,ease:'power2.out'},t).to(touch,{autoAlpha:0,scale:1.2,duration:.25},t+.12+hold)}
+function swipe(tl,x,y0,y1,t,d=.42){return tl.set(touch,{left:x,top:y0,scale:1,autoAlpha:0},t).to(touch,{autoAlpha:1,duration:.1},t).to(touch,{top:y1,duration:d,ease:'power2.in'},t+.08).to(touch,{autoAlpha:0,duration:.14},t+d)}
+function roll(tl,el,txt,t){return tl.to(el,{yPercent:-55,autoAlpha:0,filter:'blur(2px)',duration:.16,ease:'power1.in'},t).set(el,{textContent:txt,yPercent:55},t+.16).to(el,{yPercent:0,autoAlpha:1,filter:'blur(0px)',duration:.45,ease:S1},t+.16)}
+function press(tl,t){return tl.to(sideBtn,{x:-1.8,duration:.06,yoyo:true,repeat:1},t).to(sideBtn,{x:-1.8,duration:.06,yoyo:true,repeat:1},t+.2)}
+function faceId(tl,t){
+  tl.set(fFace,{autoAlpha:1,scaleX:1},t).set(fBrk,{autoAlpha:1,rotation:0,scale:1},t).set(fOkc,{strokeDashoffset:151},t).set(fOk,{strokeDashoffset:34},t)
+  .to(isl,{width:122,height:122,borderRadius:44,duration:.6,ease:S1},t).to(fid,{autoAlpha:1,duration:.2},t+.15)
+  .to(fFace,{scaleX:.72,duration:.2,yoyo:true,repeat:3,transformOrigin:'50% 50%',ease:'sine.inOut'},t+.35)
+  .to(fFace,{autoAlpha:0,duration:.14},t+1.2).to(fBrk,{rotation:60,scale:.62,autoAlpha:0,duration:.32,transformOrigin:'50% 50%',ease:'power2.in'},t+1.2)
+  .to(fOkc,{strokeDashoffset:0,duration:.36,ease:'power2.out'},t+1.28).to(fOk,{strokeDashoffset:0,duration:.24,ease:'power2.out'},t+1.48)
+  .to(fid,{autoAlpha:0,duration:.18},t+2.05).to(isl,{width:92,height:27,borderRadius:20,duration:.5,ease:S0},t+2.05);
+  return tl}
+
+const demos=[
+ ()=>{const k=0,app=q(k,'.app0'),lock=q(k,'.lock0'),ub=q(k,'.ub'),sg=qa(k,'.seg i'),bf=qa(k,'.mb i'),P=at(ub);
+  const tl=base(gsap.timeline()).set(app,{filter:'blur(14px)',scale:1.04}).set(lock,{autoAlpha:1}).set(ub,{opacity:1,scale:1}).set([...sg,...bf],{width:0});
+  tap(tl,P,.5).to(ub,{scale:.95,opacity:.6,duration:.12},.5);
+  faceId(tl,.85);
+  return tl.to(lock,{autoAlpha:0,duration:.3},2.7).to(app,{filter:'blur(0px)',scale:1,duration:.75,ease:S0},2.7)
+  .to(sg,{width:(i,el)=>el.dataset.w+'%',duration:.9,stagger:.08,ease:S0},3.1).to(bf,{width:(i,el)=>el.dataset.w+'%',duration:.9,stagger:.1,ease:S0},3.2).to({},{duration:0.83})},
+ ()=>{const k=1,btn=q(k,'.paybtn'),dim=q(k,'.dim1'),sh=q(k,'.sheet1'),dbl=q(k,'.dbl'),dbar=q(k,'.dbar'),cA=q(k,'.cnfA'),cD=q(k,'.cnfD'),dc=q(k,'.dc'),dk=q(k,'.dk'),P=at(btn);
+  const tl=base(gsap.timeline()).set(sh,{yPercent:115,autoAlpha:1}).set(dim,{autoAlpha:0}).set(dbl,{autoAlpha:0,x:12}).set(dbar,{x:0}).set(cA,{autoAlpha:1}).set(cD,{autoAlpha:0}).set(dc,{strokeDashoffset:92}).set(dk,{strokeDashoffset:20}).set(btn,{scale:1});
+  tap(tl,P,.5).to(btn,{scale:.96,duration:.1,yoyo:true,repeat:1},.5)
+  .to(dim,{autoAlpha:1,duration:.3},.8).to(sh,{yPercent:0,duration:.75,ease:S1},.8)
+  .to(dbl,{autoAlpha:1,x:0,duration:.4,ease:'power2.out'},1.55).to(dbar,{x:-5,duration:.32,yoyo:true,repeat:3,ease:'sine.inOut'},1.7);
+  press(tl,2.85).to(dbl,{autoAlpha:0,x:8,duration:.2},3.0);
+  faceId(tl,3.05);
+  return tl.to(cA,{autoAlpha:0,duration:.18},4.55).to(cD,{autoAlpha:1,duration:.18},4.55).to(dc,{strokeDashoffset:0,duration:.42,ease:'power2.out'},4.6).to(dk,{strokeDashoffset:0,duration:.26},4.9)
+  .to(sh,{yPercent:115,duration:.45,ease:'power2.in'},5.9).to(dim,{autoAlpha:0,duration:.3},6.05).to({},{duration:0.25})},
+ ()=>{const k=2,lock=q(k,'.lock2'),home=q(k,'.home2'),hi=qa(k,'.home2 .hi'),la=q(k,'.la'),lat=q(k,'.lat'),eta=q(k,'.eta'),tf=q(k,'.la .tf'),sc=q(k,'.la .scoot');
+  const tl=base(gsap.timeline()).set(lock,{yPercent:0,autoAlpha:1}).set(home,{autoAlpha:0,scale:1.1}).set(hi,{scale:.86}).set(la,{autoAlpha:0,y:26,scale:.96})
+  .set(lat,{textContent:'Preparing your order',yPercent:0,autoAlpha:1,filter:'blur(0px)'}).set(eta,{textContent:'9:53',yPercent:0,autoAlpha:1,filter:'blur(0px)'}).set(tf,{width:'22%'}).set(sc,{left:'22%'}).set(stime,{autoAlpha:0})
+  .to(la,{autoAlpha:1,y:0,scale:1,duration:.75,ease:S1},.3);
+  roll(tl,lat,'Kai is on the way',1.5);tl.to(tf,{width:'64%',duration:1.1,ease:'power1.inOut'},1.5).to(sc,{left:'64%',duration:1.1,ease:'power1.inOut'},1.5);
+  roll(tl,eta,'9:49',2.15);
+  swipe(tl,147,612,370,2.95);
+  tl.to(lock,{yPercent:-100,duration:.5,ease:'power2.in'},3.02).to(home,{autoAlpha:1,scale:1,duration:.7,ease:S0},3.28).to(hi,{scale:1,duration:.7,stagger:{each:.02,from:'center'},ease:S1},3.28).to(stime,{autoAlpha:1,duration:.2},3.35)
+  .to(isl,{width:128,duration:.55,ease:S1},3.7).to(cmp,{autoAlpha:1,duration:.25},3.85);
+  tap(tl,[147,24],4.55,.42);
+  return tl.to(cmp,{autoAlpha:0,duration:.12},4.8).to(isl,{width:278,height:134,borderRadius:44,duration:.65,ease:S1},4.8).to(iexp,{autoAlpha:1,duration:.25},4.98)
+  .to(iexp,{autoAlpha:0,duration:.15},6.35).to(isl,{width:128,height:27,borderRadius:20,duration:.55,ease:S0},6.4).to(cmp,{autoAlpha:1,duration:.2},6.7).to({},{duration:0.39})},
+ ()=>{const k=3,rt=q(k,'.route'),rc=q(k,'.routec'),me=q(k,'.me'),halo=q(k,'.halo'),clk=q(k,'.clk'),dist=q(k,'.dist'),hr=q(k,'.hr'),heart=q(k,'.heart'),wend=q(k,'.wend'),ban=q(k,'.ban3'),L=rt.getTotalLength(),o={p:0},P=at(wend);
+  const pad=n=>String(n).padStart(2,'0');
+  const up=()=>{const pt=rt.getPointAtLength(o.p*L);me.setAttribute('cx',pt.x);me.setAttribute('cy',pt.y);halo.setAttribute('cx',pt.x);halo.setAttribute('cy',pt.y);rt.style.strokeDashoffset=rc.style.strokeDashoffset=L*(1-o.p);
+   const s=912.04+o.p*191.4;clk.textContent=`0:${pad(Math.floor(s/60))}:${pad(Math.floor(s%60))}.${pad(Math.floor(s*100)%100)}`;dist.textContent=(2.65+o.p*.55).toFixed(2);hr.textContent=Math.round(146+o.p*6+Math.sin(o.p*18)*1.6)};
+  const tl=base(gsap.timeline()).call(()=>{rt.style.strokeDasharray=rc.style.strokeDasharray=L;o.p=0;up()}).set(ban,{yPercent:-170,autoAlpha:0}).set(wend,{scale:1})
+  .to(o,{p:1,duration:3.4,ease:'none',onUpdate:up},.2)
+  .to(heart,{scale:1.28,duration:.2,yoyo:true,repeat:13,transformOrigin:'50% 50%',ease:'sine.inOut'},.2)
+  .fromTo(halo,{attr:{r:8},opacity:.35},{attr:{r:22},opacity:0,duration:1.1,repeat:3,ease:'power1.out',immediateRender:false},.2);
+  tap(tl,P,3.8).to(wend,{scale:.92,duration:.1,yoyo:true,repeat:1},3.8);
+  return tl.to(ban,{yPercent:0,autoAlpha:1,duration:.7,ease:S1},4.15).to({},{duration:0.94})},
+ ()=>{const k=4,home=q(k,'.home4'),hi=qa(k,'.hi'),ring=q(k,'.ring'),km=q(k,'.km'),days=q(k,'.days'),td=q(k,'.today'),bw=q(k,'.bw'),left=q(k,'.left'),upd=q(k,'.upd');
+  const rs={yPercent:0,autoAlpha:1,filter:'blur(0px)'};
+  const tl=base(gsap.timeline()).set(home,{autoAlpha:0,scale:1.12}).set(hi,{scale:.82,autoAlpha:0}).set(ring,{attr:{'stroke-dashoffset':101}})
+  .set(km,{textContent:'6.1',...rs}).set(days,{textContent:'41',...rs}).set(td,{backgroundColor:'rgba(255,255,255,0)'}).set(bw,{width:'56%'}).set(left,{textContent:'$1,310',...rs}).set(upd,{textContent:'2h ago',...rs})
+  .to(home,{autoAlpha:1,scale:1,duration:.7,ease:S0},.1).to(hi,{scale:1,autoAlpha:1,duration:.65,stagger:{each:.035,from:'center'},ease:S1},.15)
+  .to(ring,{attr:{'stroke-dashoffset':55},duration:1.1,ease:S0},1.7);
+  roll(tl,km,'12.4',1.7);roll(tl,days,'42',2.3);tl.to(td,{backgroundColor:'#fff',duration:.25},2.4);
+  roll(tl,left,'$1,240',2.9);roll(tl,upd,'Now',2.9);
+  return tl.to(bw,{width:'62%',duration:.9,ease:S0},2.9).to({},{duration:0.94})},
+ ()=>{const k=5,cut=q(k,'.cut'),bg=q(k,'.bg5'),fg=q(k,'.fg5'),glow=q(k,'.glow5'),sw=q(k,'.sw5'),menu=q(k,'.menu5'),ml=q(k,'.ml5'),P=at(cut);
+  const tl=base(gsap.timeline()).set(bg,{autoAlpha:1,filter:'blur(0px)'}).set(glow,{opacity:0}).set(sw,{attr:{x:-110}}).set(fg,{scale:1,y:0,filter:'drop-shadow(0px 0px 0px rgba(0,0,0,0))'})
+  .set([menu,ml],{autoAlpha:0}).set(menu,{scale:.85,y:6}).set(cut,{backgroundColor:'rgba(255,255,255,0)',color:'#fff'});
+  tap(tl,P,.5).to(cut,{backgroundColor:'rgba(255,255,255,.95)',color:'#000',duration:.25},.55)
+  .to(glow,{opacity:1,duration:.4},.9).to(sw,{attr:{x:360},duration:1.05,ease:'sine.inOut'},.95)
+  .to(bg,{autoAlpha:0,filter:'blur(8px)',duration:.7,ease:'power1.inOut'},1.75)
+  .to(fg,{scale:1.04,y:-6,filter:'drop-shadow(0px 16px 16px rgba(0,0,0,0.6))',duration:.7,ease:S1,transformOrigin:'50% 62%'},1.95)
+  .to(glow,{opacity:.4,duration:.6},2.25)
+  .to(menu,{autoAlpha:1,scale:1,y:0,duration:.55,ease:S1},2.55).to(ml,{autoAlpha:1,duration:.35},3.15);
+  return tl.to({},{duration:1.04})},
+ ()=>{const k=6,rows=qa(k,'.ni'),tgs=qa(k,'.tg'),kns=qa(k,'.kn'),dn=q(k,'.done6'),P=tgs.map(at);
+  const tl=base(gsap.timeline()).set(rows,{autoAlpha:0,y:10}).set(tgs,{backgroundColor:'#E9E9EB'}).set(kns,{x:0,scaleX:1}).set(dn,{autoAlpha:0,y:6})
+  .to(rows,{autoAlpha:1,y:0,stagger:.07,duration:.55,ease:S0},.2);
+  tgs.forEach((g,i)=>{const t=1.05+i*.36;tap(tl,P[i],t,.05);tl.to(g,{backgroundColor:'#34C759',duration:.22},t+.05).to(kns[i],{x:12,duration:.5,ease:S2},t+.05).to(kns[i],{scaleX:1.25,duration:.12,yoyo:true,repeat:1,transformOrigin:'50% 50%'},t+.05)});
+  return tl.to(dn,{autoAlpha:1,y:0,duration:.5,ease:S0},3.5).to({},{duration:0.99})},
+ ()=>{const k=7,btn=q(k,'.wbtn7'),wbt=q(k,'.wbt'),dim=q(k,'.dim7'),sh=q(k,'.sheet7'),add=q(k,'.add7'),big=q(k,'.big7'),toast=q(k,'.toast7'),P=at(btn),PA=at(add);
+  const tl=base(gsap.timeline()).set(sh,{yPercent:105,autoAlpha:1}).set(dim,{autoAlpha:0}).set(big,{scale:1,y:0,autoAlpha:1}).set(toast,{autoAlpha:0,y:-10,scale:.9})
+  .set(wbt,{textContent:'Add to Wallet',yPercent:0,autoAlpha:1,filter:'blur(0px)'}).set([btn,add],{scale:1});
+  tap(tl,P,.5).to(btn,{scale:.96,duration:.1,yoyo:true,repeat:1},.5)
+  .to(dim,{autoAlpha:1,duration:.3},.8).to(sh,{yPercent:0,duration:.75,ease:S1},.8);
+  tap(tl,PA,2.2).to(add,{scale:.92,duration:.1,yoyo:true,repeat:1},2.2)
+  .to(big,{scale:.5,y:300,autoAlpha:0,duration:.6,ease:'power2.in'},2.45)
+  .to(sh,{yPercent:105,duration:.45,ease:'power2.in'},2.95).to(dim,{autoAlpha:0,duration:.3},3.05);
+  roll(tl,wbt,'View in Wallet',3.3);
+  return tl.to(toast,{autoAlpha:1,y:0,scale:1,duration:.55,ease:S1},3.35).to(toast,{autoAlpha:0,y:-8,duration:.3},4.9).to({},{duration:0.22})}
+];
+/* ---------- the developer's terminal: what you type, and every try ---------- */
+const TERM=[
+ {dir:'Stride',cmd:'/appling:feature Track a run with GPS and heart rate, then save it to Health',pre:'Library is empty. This will be the first skill.',checks:['The map draws the route during the run','Distance and heart rate update live','Ending the run saves it to the Health app'],tries:[[0,'try 1  failed · Health permission alert blocked the test'],[1,'try 2  passed in 48s']],save:'Saved /healthkit_workout v1 · simulator-tested'},
+ {dir:'Tally',cmd:'/appling:feature Lock the app with Face ID',pre:'Library: 16 skills · none for Face ID yet',checks:['The app opens locked','A matching face unlocks it','The key stays in the Keychain'],tries:[[0,'try 1  failed · Face ID prompt missing: no usage text in Info.plist'],[1,'try 2  passed in 37s']],save:'Saved /face_id_lock v1 · simulator-tested'},
+ {dir:'Bento',cmd:'/appling:feature Pay for the order with Apple Pay',pre:'Library: 22 skills · reusing /keychain_secrets',checks:['Tapping Pay opens the payment sheet','Confirming shows Done with the total','The sheet is faked in tests; check the real one on an iPhone'],tries:[[0,'try 1  failed · payment sheet never opened: merchant ID missing'],[0,'try 2  failed · Done screen not found: no accessibility ID'],[1,'try 3  passed in 52s']],save:'Saved /apple_pay v1 · 2 lessons kept'},
+ {dir:'Bento',cmd:'/appling:feature Show the order on the Lock Screen and in the Dynamic Island',pre:'Library: 23 skills',checks:['The order appears on the Lock Screen','The arrival time updates as the order moves','Tapping the island expands it'],tries:[[1,'try 1  passed in 44s']],save:'Saved /live_activity v1 · simulator-tested'},
+ {dir:'Parla',cmd:'/appling:feature Add a streak widget to the Home Screen',pre:'Reusing /home_widgets v1 from Stride',checks:['The widget shows today\'s streak','It refreshes without opening the app'],tries:[[1,'try 1  passed in 29s']],save:'Reused /home_widgets · now used by 3 apps'},
+ {dir:'Lumen',cmd:'/appling:feature Cut out the subject of a photo on the iPhone',pre:'Library: 25 skills · reusing /haptics',checks:['Cut Out lifts the subject off the background','Nothing is uploaded'],tries:[[0,'try 1  failed · empty mask on the test photo'],[1,'try 2  passed in 33s']],save:'Saved /on_device_ml v1 · simulator-tested'},
+ {dir:'Wayfare',cmd:'/appling:feature Add the boarding pass to Apple Wallet',pre:'Reusing /face_id_lock, /apple_pay and /live_activity',checks:['Add to Wallet shows the pass','Afterwards the button says View in Wallet'],tries:[[1,'try 1  passed in 39s']],save:'Saved /wallet_passes v1 · 1 new skill, 19 reused'},
+ {dir:'NewApp',cmd:'/appling:library',list:['/healthkit_workout','/face_id_lock','/apple_pay','/live_activity','/home_widgets','/on_device_ml'],save:'6 tested skills ready. Describe the first feature.'}];
+const tBody=document.querySelector('#term .tbody'),tTitle=document.querySelector('#term .ttl');
+function termLines(d){
+  const L=[];const add=(cls,html)=>L.push(`<div class="tl ${cls}">${html}</div>`);
+  add('tu','<span class="td">&gt; </span><span class="ty"></span><span class="caret"></span>');
+  if(d.list){add('td x','⏺ Skill library · ~/.appling/library');d.list.forEach(n=>add('x','  <span class="tg">✓</span> '+esc(n)+' <span class="td">v1</span>'))}
+  else{add('td x','⏺ '+esc(d.pre));add('x','⏺ Acceptance checks for this feature:');d.checks.forEach((c,i)=>add('x','  '+(i+1)+'. '+esc(c)));
+    add('x q','<span class="tq">?</span> Do these describe "done"?');add('x op o1','  <span class="pt">❯</span> 1. Yes, build it');add('x op o2','    2. Change the checks');
+    add('x cf','  <span class="tg">✓</span> You confirmed the checks');
+    d.tries.forEach(t=>add('x tr'+t[0],(t[0]?'<span class="tg">●</span> ':'<span class="tx">●</span> ')+esc(t[1])))}
+  add('x sv','<span class="ta">✻</span> '+esc(d.save));
+  return L.join('')}
+function term(j,final){
+  const d=TERM[j],tl=gsap.timeline(),q=s=>tBody.querySelector(s),qa=s=>[...tBody.querySelectorAll(s)],o={n:0};
+  const vis=(s,t)=>tl.call(()=>qa(s).forEach(e=>e.style.display=''),null,t);
+  tl.call(()=>{tTitle.textContent=`~/Apps/${d.dir} — claude`;tBody.innerHTML=termLines(d);qa('.x').forEach(e=>e.style.display='none');if(final){q('.ty').textContent=d.cmd;q('.caret').remove();qa('.x').forEach(e=>e.style.display='');qa('.op').forEach(e=>e.style.display='none')}},null,0);
+  if(final)return tl;
+  tl.to(o,{n:d.cmd.length,duration:Math.min(1.1,.25+d.cmd.length*.012),ease:'none',onUpdate:()=>{const e=q('.ty');if(e)e.textContent=d.cmd.slice(0,o.n|0)}},.15);
+  tl.call(()=>{const c=q('.caret');if(c)c.remove()},null,1.3);
+  if(d.list){vis('.x:not(.sv)',1.4);vis('.sv',2.1);return tl.to({},{duration:.1},2.3)}
+  vis('.td.x',1.35);vis('.x:nth-child(3)',1.55);
+  d.checks.forEach((c,i)=>vis(`.x:nth-child(${4+i})`,1.7+i*.16));
+  const tq=1.75+d.checks.length*.16;vis('.q',tq);vis('.op',tq+.08);
+  tl.call(()=>{const a=q('.o1');if(a)a.classList.add('on')},null,tq+.4);
+  tl.call(()=>{qa('.op').forEach(e=>e.style.display='none');const c=q('.cf');if(c)c.style.display=''},null,tq+.7);
+  const t0=tq+.95;d.tries.forEach((t,i)=>tl.call(()=>{const e=qa('.tr0,.tr1')[i];if(e)e.style.display=''},null,t0+i*.45));
+  vis('.sv',t0+d.tries.length*.45+.1);
+  return tl}
+
+const DARKBAR=[2,4,5],DARKHOME=[2,3,4,5],SPEED=1.2;
+
+const tree=document.getElementById('tree'),cv=document.getElementById('cv'),ctx=cv.getContext('2d'),tip=document.getElementById('tip'),gstat=document.getElementById('gstat');
+let gA=1,dark=false,W=0,H=0,dpr=1,col={},view={k:1,x:60,y:0},act=null,hover=null,grown=false,master=null,prog=null,lastStat='';
+function colors(){const t=document.documentElement.dataset.theme;dark=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  col=dark?{ink:'#ECECF1',mute:'#A3A3B2',edge:'#4A4A55',edge2:'#2C2C34',hull:'rgba(255,255,255,.035)',hullS:'#2E2E36',node:'#17171B',bg:'#0D0D0F'}
+          :{ink:'#0D0D0D',mute:'#6E6E80',edge:'#C6C6CF',edge2:'#E3E3E9',hull:'rgba(13,13,13,.028)',hullS:'#E2E2E8',node:'#FFFFFF',bg:'#FFFFFF'}}
+function size(){dpr=Math.min(2,devicePixelRatio||1);W=tree.clientWidth;H=tree.clientHeight;cv.width=W*dpr;cv.height=H*dpr;colors()}
+const rnd=d3.randomLcg(9);
+const nodes=[],links=[],byId=new Map();
+const sim=d3.forceSimulation(nodes)
+  .force('link',d3.forceLink(links).id(d=>d.id).distance(l=>l.kind==='try'?15:l.kind==='next'?170:105).strength(l=>l.kind==='try'?1:l.kind==='next'?.03:.4/Math.sqrt((l.target.apps&&l.target.apps.size)||1)))
+  .force('charge',d3.forceManyBody().strength(d=>d.t==='hub'?-1100:d.t==='skill'?-190:-10).distanceMax(560))
+  .force('collide',d3.forceCollide(d=>d.id==='next'?60:d.t==='hub'?44:d.t==='skill'?28:4.5).strength(.9))
+  .force('x',d3.forceX(d=>d.tx??0).strength(d=>d.t==='hub'?.55:.02))
+  .force('y',d3.forceY(d=>d.ty??0).strength(d=>d.t==='hub'?.55:.03))
+  .alphaDecay(.018).velocityDecay(.42);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function sync(){sim.nodes(nodes);sim.force('link').links(links)}
+function heat(a){sim.alpha(Math.max(sim.alpha(),a));if(!reduce)sim.restart()}
+function addNode(n,near){if(byId.has(n.id))return byId.get(n.id);const p=near||{x:n.tx??0,y:0};
+  Object.assign(n,{x:p.x+(rnd()-.5)*14,y:p.y+(rnd()-.5)*14,a:reduce?1:0});if(n.t==='skill')n.apps=n.apps||new Set();nodes.push(n);byId.set(n.id,n);sync();if(!reduce)gsap.to(n,{a:1,duration:.5});return n}
+function addLink(s,t,kind){if(links.some(l=>(l.source.id||l.source)===s&&(l.target.id||l.target)===t))return;const l={source:s,target:t,kind,a:reduce?1:0};links.push(l);sync();if(!reduce)gsap.to(l,{a:1,duration:.6})}
+function hub(ap){addNode({id:ap.id,label:ap.label,ini:ap.ini,t:'hub',tx:ap.tx,ty:ap.ty},{x:ap.tx,y:ap.ty});heat(.5)}
+function skill(sk,app){const h=byId.get(app);const s=addNode({id:sk.n,t:'skill',sk,first:app,apps:new Set([app])},h);s.apps.add(app);addLink(app,sk.n,'app');
+  for(let j=0;j<5;j++){const tr=addNode({id:sk.n+'#'+j,t:'try',of:sk.n,pass:rnd()<.38,tested:reduce},s);addLink(sk.n,tr.id,'try');if(!reduce)gsap.delayedCall(.45+j*.09,()=>{tr.tested=true})}
+  heat(.35)}
+function linkTo(name,app){const s=byId.get(name);if(!s)return;s.apps.add(app);addLink(app,name,app==='next'?'next':'app');heat(.3)}
+
+const GROW=['run','budget','food','lang','photo','travel'],growBy={};
+{const seen=new Set();GROW.forEach((id,ai)=>{const ap=APPS.find(a=>a.id===id),mine=lib.filter(l=>l[2].includes(id));let re=0,nw=0;
+  mine.forEach(l=>seen.has(l[0])?re++:nw++);
+  const ev=[[0,()=>{hub(ap);gstat.dataset.phase=`App ${ai+1} of ${GROW.length}: ${ap.label}, ${re} skills reused, ${nw} new`}]];let t=.45;
+  mine.forEach(l=>{const old=seen.has(l[0]);ev.push([t,()=>byId.has(l[0])?linkTo(l[0],id):skill({n:l[0],d:l[1]},id)]);t+=old?.09:.17});
+  mine.forEach(l=>seen.add(l[0]));growBy[id]=ev})}
+growBy.next=[[0,()=>{hub({id:'next',label:'Your next app',ini:'+',tx:0,ty:0});gstat.dataset.phase=`Your next app: ${NEXT.length} skills reused before writing any code`}],...NEXT.map((x,k)=>[.5+k*.32,()=>linkTo(x.n,'next')])];
+function buildAll(){[...GROW,'next'].forEach(id=>growBy[id].forEach(e=>e[1]()));nodes.forEach(n=>{n.a=1;if(n.t==='try')n.tested=true});links.forEach(l=>l.a=1)}
+
+function fit(){const vis=nodes.filter(n=>n.a>.05);if(!vis.length)return;
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;for(const n of vis){x0=Math.min(x0,n.x);x1=Math.max(x1,n.x);y0=Math.min(y0,n.y);y1=Math.max(y1,n.y)}
+  const pad=48,k=Math.max(.35,Math.min(1.5,(W-pad*2)/Math.max(120,x1-x0),(H-pad*2)/Math.max(120,y1-y0))),cx=(x0+x1)/2,cy=(y0+y1)/2,e=reduce?1:.06;
+  view.k+=(k-view.k)*e;view.x+=(cx-view.x)*e;view.y+=(cy-view.y)*e}
+function draw(){
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);fit();
+  ctx.translate(W/2,H/2);ctx.scale(view.k,view.k);ctx.translate(-view.x,-view.y);
+  const ac=id=>APPC[id]?APPC[id][dark?1:0]:col.ink,A=v=>{ctx.globalAlpha=v*gA};
+  const hl=act?new Set([act,'next',...links.filter(l=>l.source.id===act||l.target.id===act).map(l=>l.source.id===act?l.target.id:l.source.id)]):null;
+  for(const n of nodes){if(n.t!=='hub')continue;A(n.a*(n.id==='next'?1:dark?.12:.08));ctx.fillStyle=n.id==='next'?col.hull:ac(n.id);ctx.beginPath();ctx.arc(n.x,n.y,64,0,6.283);ctx.fill()}
+  for(const l of links){const s=l.source,tg=l.target;if(!s.x)continue;const on=hl&&(s.id===act||tg.id===act);
+    A(l.a*(hl&&!on?.3:1));
+    if(l.kind==='next'){ctx.setLineDash(on?[]:[4,4]);ctx.strokeStyle=on?col.ink:col.edge;ctx.lineWidth=(on?2:1.1)/Math.max(.7,view.k)}
+    else if(l.kind==='try'){ctx.setLineDash([]);ctx.strokeStyle=col.edge2;ctx.lineWidth=.9/Math.max(.7,view.k)}
+    else{ctx.setLineDash([]);ctx.strokeStyle=ac(s.id);ctx.globalAlpha*=on?1:.38;ctx.lineWidth=(on?2:1)/Math.max(.7,view.k)}
+    ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(tg.x,tg.y);ctx.stroke()}
+  ctx.setLineDash([]);
+  for(const n of nodes){if(n.t!=='try')continue;const dim=hl&&!hl.has(n.of),sk=byId.get(n.of);A(n.a*(dim?.3:1)*(n.tested&&!n.pass?.55:.9));
+    ctx.fillStyle=n.tested?(n.pass?ac(sk&&sk.first):col.edge):col.mute;ctx.beginPath();ctx.arc(n.x,n.y,(n.tested&&n.pass?2.6:2)/Math.max(.6,view.k),0,6.283);ctx.fill()}
+  ctx.textAlign='center';
+  for(const n of nodes){if(n.t!=='skill')continue;const on=act===n.id,dim=hl&&!on&&!(act==='next'&&n.apps.has('next'));A(n.a*(dim?.35:1));
+    ctx.fillStyle=col.node;ctx.strokeStyle=ac(n.first);const z=Math.max(.6,view.k);ctx.lineWidth=(on?2.6:1.6)/view.k;ctx.beginPath();ctx.arc(n.x,n.y,(on?9:6.5)/z,0,6.283);ctx.fill();ctx.stroke();
+    if(n.apps.has('next')){ctx.fillStyle=col.ink;ctx.beginPath();ctx.arc(n.x,n.y,2.6/z,0,6.283);ctx.fill()}
+    if(W<560&&!on&&hover!==n)continue;ctx.fillStyle=on||hover===n?col.ink:col.mute;ctx.font=`${on?600:500} ${(on?11.5:9.5)/view.k}px "JetBrains Mono",monospace`;ctx.fillText(n.id,n.x,n.y+(on?22:17)/view.k)}
+  for(const n of nodes){if(n.t!=='hub')continue;A(n.a);const r=(n.id==='next'?16:18)/Math.max(.6,view.k),nx=n.id==='next';
+    ctx.fillStyle=nx?col.node:ac(n.id);ctx.strokeStyle=nx?col.ink:col.node;ctx.lineWidth=2/Math.max(.7,view.k);ctx.beginPath();ctx.arc(n.x,n.y,r,0,6.283);ctx.fill();ctx.stroke();
+    ctx.fillStyle=nx?col.ink:'#fff';ctx.font=`600 ${12/view.k}px Inter,sans-serif`;ctx.fillText(n.ini||'',n.x,n.y+4/view.k);
+    ctx.fillStyle=col.ink;ctx.font=`600 ${12.5/view.k}px Inter,sans-serif`;ctx.fillText(n.label,n.x,n.y-r-9/view.k)}
+  ctx.globalAlpha=1;
+  const sk=nodes.filter(n=>n.t==='skill').length,tr=nodes.filter(n=>n.t==='try');const pass=tr.filter(n=>n.tested&&n.pass).length;
+  const s=`${gstat.dataset.phase||''} · ${sk} skills · ${tr.length} tries, ${pass} passed`;if(s!==lastStat){lastStat=s;gstat.textContent=s}
+}
+function toWorld(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left-W/2)/view.k+view.x,(e.clientY-r.top-H/2)/view.k+view.y]}
+function pick(e){const[x,y]=toWorld(e);let best=null,bd=(16/view.k)**2;for(const n of nodes){if(n.t==='try')continue;const d=(n.x-x)**2+(n.y-y)**2;if(d<bd){bd=d;best=n}}return best}
+let drag=null;
+cv.addEventListener('pointerdown',e=>{const n=pick(e);if(!n)return;drag=n;cv.setPointerCapture(e.pointerId);const[x,y]=toWorld(e);n.fx=x;n.fy=y;sim.alphaTarget(.25).restart()});
+cv.addEventListener('pointermove',e=>{if(drag){const[x,y]=toWorld(e);drag.fx=x;drag.fy=y;return}
+  const n=pick(e);hover=n;cv.style.cursor=n?'grab':'default';
+  if(n&&n.t==='skill'){const r=tree.getBoundingClientRect();tip.innerHTML=`<b>${esc(n.id)}</b>${esc(n.sk.d)}<span>Used by ${esc([...n.apps].filter(a=>a!=='next').map(a=>appName[a]).join(', '))}</span>`;tip.style.left=Math.min(W-240,e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+14)+'px';tip.hidden=false}else tip.hidden=true});
+const endDrag=()=>{if(!drag)return;drag.fx=null;drag.fy=null;drag=null;sim.alphaTarget(0)};
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);cv.addEventListener('pointerleave',()=>{hover=null;tip.hidden=true});
+
+function mark(i){btns.forEach(b=>b.removeAttribute('aria-current'));if(i==null){act=null;return}btns[i].setAttribute('aria-current','step');act=S[i].app==='next'?'next':S[i].n}
+function chrome(i){const c=S[i].sc;capEl.textContent=S[i].cap;screen.classList.toggle('darkbar',DARKBAR.includes(c));screen.classList.toggle('darkhome',DARKHOME.includes(c))}
+function show(i){scrs.forEach((s,j)=>gsap.set(s,{autoAlpha:j===S[i].sc?1:0,scale:1}));chrome(i)}
+function prep(i){const tl=demos[S[i].sc]();tl.progress(.001);tl.kill()}
+function playFrom(i,growing=false){
+  if(!growing&&!grown){buildAll();heat(.4);grown=true}
+  if(!growing)gstat.dataset.phase='All six apps built';
+  if(master)master.kill();if(prog)prog.kill();GF.v=gA=1;
+  bars.forEach((b,j)=>gsap.set(b,{scaleX:j<i?1:0}));mark(i);show(i);prep(i);
+  if(reduce){demos[S[i].sc]().progress(1);return}
+  master=gsap.timeline({onComplete:loop});master.timeScale(SPEED);
+  for(let j=i;j<S.length;j++){const seg=gsap.timeline(),cur=scrs[S[j].sc];
+    if(j>i)seg.call(()=>chrome(j)).fromTo(cur,{autoAlpha:0,scale:1.015},{autoAlpha:1,scale:1,duration:.4,ease:'power2.out',immediateRender:false},0).to(scrs[S[j-1].sc],{autoAlpha:0,duration:.4},0);
+    seg.add(demos[S[j].sc](),0);seg.add(term(j),0);
+    if(growing&&S[j].app)growBy[S[j].app].forEach(([t,fn])=>seg.call(fn,null,t));
+    const d=seg.duration();
+    master.call(()=>{mark(j);if(prog)prog.kill();prog=gsap.fromTo(bars[j],{scaleX:0},{scaleX:1,duration:d/SPEED,ease:'none'})}).add(seg)}
+}
+const GF={v:1};
+function loop(){
+  gstat.dataset.phase='Starting again';
+  master=gsap.timeline({onComplete:grow}).to(scrs[S[S.length-1].sc],{autoAlpha:0,duration:.5},.9).to(GF,{v:0,duration:.5,onUpdate:()=>{gA=GF.v}},.9).to({},{duration:.2});
+}
+function grow(){
+  if(master)master.kill();if(prog)prog.kill();gA=1;
+  nodes.length=0;links.length=0;byId.clear();sync();grown=false;
+  const a0=APPS.find(a=>a.id===GROW[0]);view={k:1.3,x:a0.tx,y:a0.ty};
+  playFrom(0,true);
+}
+btns.forEach(b=>b.addEventListener('click',()=>playFrom(+b.dataset.i)));
+document.getElementById('replay').addEventListener('click',()=>reduce?playFrom(0):grow());
+size();
+new ResizeObserver(()=>{size();draw()}).observe(tree);
+new MutationObserver(()=>{colors();draw()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{colors();draw()});
+if(reduce){term(0,true).progress(1);buildAll();grown=true;sim.stop();for(let i=0;i<300;i++)sim.tick();view={k:1,x:0,y:0};fit();show(0);mark(0);demos[S[0].sc]().progress(1);draw();sim.on('tick',draw)}
+else{gsap.ticker.add(draw);document.fonts.ready.then(grow)}
+const io=new IntersectionObserver(es=>es.forEach(e=>{const tls=[master].filter(Boolean);tls.forEach(x=>e.isIntersecting?x.resume():x.pause())}),{threshold:.1});io.observe(tree);
+}
+
+{const nb=document.getElementById('navbar');const f=()=>nb.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',f,{passive:true});f()}
+</script>
+</body>
+</html>
