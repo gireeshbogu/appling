@@ -1,7 +1,7 @@
 {
   "name": "appling",
   "displayName": "Appling",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "An ASPIRE-style learning loop for iPhone apps: build each feature in the iPhone Simulator while recording every try, save features that pass their tests as reusable skills, and evolve better versions across apps.",
   "author": { "name": "Appling" },
   "license": "Apache-2.0",
