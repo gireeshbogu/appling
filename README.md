@@ -2,6 +2,8 @@
 
 **Every app you ship teaches the next one.**
 
+Website: https://appling-bpw.pages.dev
+
 AI coding agents can remember your notes, but not what they've proven. Each new app still rebuilds the same features, rediscovers the same bugs and reuses old code with no proof it works. Appling is a Claude Code plugin that turns building iPhone apps into practice, so every app you ship makes your agent better at the next one.
 
 - **You describe it.** Say what a feature should do in one sentence. Appling turns it into acceptance checks, and you confirm what "done" means.
@@ -207,7 +209,7 @@ Appling keeps everything on your Mac as plain files and uploads nothing itself. 
 
 ## Landing page
 
-The landing page is `site/index.html`, a single self-contained file. To host it, point a static host such as Cloudflare Pages or Render at this repository with `site` as the output or publish directory and no build command.
+The landing page is `site/index.html`, a single self-contained file. It's deployed on Cloudflare Pages at https://appling-bpw.pages.dev, which rebuilds on every push to `main` (no build command, output directory `site`).
 
 ## License
 
