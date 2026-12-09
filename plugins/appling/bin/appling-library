@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# appling-library: list or search the skill library shared by all your apps.
+#
+#   appling-library                 list every skill
+#   appling-library <words...>      skills whose card mentions any of the words
+#   appling-library --show <skill>  print one skill card
+#   appling-library --path <skill>  print the folder of one skill
+. "$(cd "$(dirname "$0")/.." && pwd)/lib/common.sh"
+mkdir -p "$APPLING_LIB"
+case "${1:-}" in
+  -h|--help) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  --show) s="$(appling_skill_name "${2:-}")"; [ -f "$APPLING_LIB/$s/SKILL.md" ] || appling_die "no skill named $s"; cat "$APPLING_LIB/$s/SKILL.md"; exit 0 ;;
+  --path) s="$(appling_skill_name "${2:-}")"; [ -d "$APPLING_LIB/$s" ] || appling_die "no skill named $s"; echo "$APPLING_LIB/$s"; exit 0 ;;
+esac
+pattern=""
+if [ $# -gt 0 ]; then pattern="$(printf '%s|' "$@" | sed 's/|$//')"; fi
+count=0; shown=0
+for d in "$APPLING_LIB"/*/; do
+  card="${d}SKILL.md"; [ -f "$card" ] || continue
+  count=$((count + 1))
+  if [ -n "$pattern" ] && ! grep -qiE "$pattern" "$card"; then continue; fi
+  shown=$((shown + 1))
+  name="$(appling_card_field "$card" name)"; [ -n "$name" ] || name="$(basename "$d")"
+  printf '/%s  v%s  [%s]  apps: %s\n    %s\n' "$name" "$(appling_card_field "$card" version)" \
+    "$(appling_card_field "$card" status)" "$(appling_card_field "$card" apps)" "$(appling_card_field "$card" description)"
+done
+if [ "$count" -eq 0 ]; then echo "The library at $APPLING_LIB is empty. Build a feature with /appling:feature, then save it with /appling:save."
+elif [ "$shown" -eq 0 ]; then echo "No skills match: $*  ($count skills in the library)"
+else echo "($shown of $count skills, library at $APPLING_LIB)"; fi

@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# appling-log: save the app's recent Simulator log and any new crash reports into the latest try.
+#
+#   appling-log <feature> [minutes, default 3]
+. "$(cd "$(dirname "$0")/.." && pwd)/lib/common.sh"
+[ $# -ge 1 ] || { sed -n '2,4p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+feature="$(appling_slug "$1")"; mins="${2:-3}"
+appling_load_config
+try="$(appling_latest_try "$feature")"
+[ -n "$try" ] || appling_die "no tries yet for $feature. Run appling-try $feature first."
+app="${APPLING_APP_NAME:-}"
+[ -n "$app" ] || appling_die "set APPLING_APP_NAME (the app's process name) in $APPLING_DIR/config.env"
+xcrun simctl spawn "${APPLING_SIMULATOR:-booted}" log show --last "${mins}m" --style compact \
+  --predicate "process == \"$app\"" > "$try/app-log.txt" 2>&1 \
+  || echo "appling: log show failed; see $try/app-log.txt" >&2
+lines=$(wc -l < "$try/app-log.txt" | tr -d ' ')
+echo "appling: saved $lines log lines to $try/app-log.txt"
+grep -iE 'error|fault|crash|exception|fatal' "$try/app-log.txt" | head -n 20 | sed 's/^/  /'
+crashdir="$HOME/Library/Logs/DiagnosticReports"
+if [ -d "$crashdir" ]; then
+  found=0
+  for c in $(find "$crashdir" -maxdepth 1 -name "${app}*" -newer "$try/command.txt" 2>/dev/null); do
+    mkdir -p "$try/crashes"; cp "$c" "$try/crashes/"; found=$((found + 1))
+  done
+  [ "$found" -gt 0 ] && echo "appling: copied $found crash report(s) to $try/crashes/"
+fi
+exit 0

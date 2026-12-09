@@ -1,0 +1,12 @@
+{
+  "name": "appling",
+  "description": "Appling: a learning loop that makes your AI coding agent better at building iPhone apps with every app you ship.",
+  "owner": { "name": "gireeshbogu" },
+  "plugins": [
+    {
+      "name": "appling",
+      "source": "./plugins/appling",
+      "description": "Build each iPhone feature in the Simulator with a test, record every try, keep what passes as a skill all your apps share, and evolve better versions."
+    }
+  ]
+}

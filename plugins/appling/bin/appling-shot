@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# appling-shot: save a Simulator screenshot into the latest try of a feature.
+#
+#   appling-shot <feature> [label]
+. "$(cd "$(dirname "$0")/.." && pwd)/lib/common.sh"
+[ $# -ge 1 ] || { sed -n '2,4p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+feature="$(appling_slug "$1")"; label="$(appling_slug "${2:-screen}")"
+appling_load_config
+try="$(appling_latest_try "$feature")"
+[ -n "$try" ] || appling_die "no tries yet for $feature. Run appling-try $feature first."
+mkdir -p "$try/screens"
+n=$(ls "$try/screens" 2>/dev/null | wc -l | tr -d ' '); n=$((n + 1))
+f="$try/screens/$(printf '%02d' "$n")-${label:-screen}.png"
+xcrun simctl io "${APPLING_SIMULATOR:-booted}" screenshot "$f" >/dev/null 2>&1 \
+  || appling_die "could not take a screenshot. Is a Simulator booted? (xcrun simctl list devices booted)"
+echo "$f"

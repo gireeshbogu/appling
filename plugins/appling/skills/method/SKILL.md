@@ -1,0 +1,40 @@
+---
+name: method
+description: The Appling learning loop for iPhone apps. Use when the user asks to build, fix or improve a feature in an iOS or SwiftUI Xcode project where Appling is set up (a .appling/config.env exists), or asks how Appling works. Covers reusing tested skills, building one feature at a time in the iPhone Simulator, recording every try, saving what passed as a skill, and evolving better versions.
+---
+
+# The Appling method
+
+Appling works like NVIDIA's ASPIRE, adapted to iPhone apps. A **feature** is the unit of work (ASPIRE's task). An **app** is a set of features. A **skill** is a tested, reusable building block saved in a library that every app on this Mac shares (`~/.appling/library`).
+
+The loop has three steps, each with its own command:
+
+| Step | Command | What happens |
+|---|---|---|
+| 1. Try and record | `/appling:feature <what it should do>` | Reuse matching skills, write a test, build in the Simulator, record every try, fix until the test passes |
+| 2. Save what works | `/appling:save <feature> [skill-name]` | Turn a feature whose latest try passed into a skill card with its code, test, proof and lessons |
+| 3. Explore | `/appling:evolve <feature>` and `/appling:practice` | Try other versions of a feature and keep the best; pick what to learn next |
+
+`/appling:setup` prepares a project, `/appling:import` starts from an app you already have, `/appling:library` lists the skills, and `/appling:graph` draws what has been learned.
+
+## Rules that always apply
+
+- **Library first.** Before writing a feature, run `appling-library <keywords>` and read the matching cards with `appling-library --show <skill>`. Reuse their code and follow their "What went wrong" notes.
+- **One feature at a time, with a test.** Every feature gets an automatic test that checks what a person would see, written before or with the code.
+- **Every try is recorded.** Run tests with `appling-try <feature>`, never with bare `xcodebuild test`, so the try is saved in `.appling/traces/<feature>/`. After each try, write what you changed and why in that try's `notes.md`.
+- **Look as well as test.** Use the xcodebuild MCP tools (server `plugin:appling:xcodebuild`) to build, run, screenshot and tap through the app, and save key screens with `appling-shot <feature> <label>`.
+- **Only tested work becomes a skill.** `appling-promote` refuses features whose latest try failed or ran no tests. Don't work around it.
+- **Be honest about the Simulator.** Mark skills `simulator-tested` unless the user confirms a real-iPhone check. The Simulator has no real camera, Back Tap or health sensors, and system sheets (Apple Pay, Face ID, permission alerts) usually have to be stubbed in UI tests.
+
+## Helper commands (on PATH while the plugin is on)
+
+| Command | Use |
+|---|---|
+| `appling-doctor` | Check Xcode, Simulator, Node and the project config |
+| `appling-try <feature> [--only Target/Class] [--variant v2] [-- xcodebuild args]` | One recorded try: build, test, save the trace, print the result |
+| `appling-shot <feature> [label]` | Save a Simulator screenshot into the latest try |
+| `appling-log <feature> [minutes]` | Save the app's recent log and new crash reports into the latest try |
+| `appling-library [words] / --show <skill> / --path <skill>` | Search and read the skill library |
+| `appling-promote <feature> <skill> [--app "Name"]` | Start a skill from a passing feature (step 2) |
+| `appling-import [--history] [--chats-export file]` | Find candidate skills in an existing app and its past sessions (never saves skills itself) |
+| `appling-graph [--no-open]` | Write and open `~/.appling/graph.html`, a graph of everything learned |

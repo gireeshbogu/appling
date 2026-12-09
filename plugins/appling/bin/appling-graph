@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# appling-graph: draw what Appling has learned as an interactive graph and open it.
+#
+#   appling-graph [--out file.html] [--no-open]
+#
+# Apps are hubs, saved skills sit around the apps that use them, every recorded try is a
+# dot (green passed, red failed), and this project's features that aren't saved yet are dashed.
+. "$(cd "$(dirname "$0")/.." && pwd)/lib/common.sh"
+out="$APPLING_HOME/graph.html"; open_it=1
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --out) out="$2"; shift 2 ;;
+    --no-open) open_it=0; shift ;;
+    -h|--help) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) appling_die "unknown option: $1" ;;
+  esac
+done
+command -v python3 >/dev/null 2>&1 || appling_die "python3 is needed (it comes with the Xcode command line tools)"
+appling_load_config
+mkdir -p "$APPLING_LIB"
+python3 "$APPLING_PLUGIN_ROOT/lib/graph.py" --home "$APPLING_HOME" \
+  --template "$APPLING_PLUGIN_ROOT/templates/graph.html" --out "$out" \
+  --project "$(appling_project_root)" --app "${APPLING_APP_LABEL:-${APPLING_APP_NAME:-}}" || exit 1
+if [ "$open_it" = 1 ] && command -v open >/dev/null 2>&1; then open "$out"; fi

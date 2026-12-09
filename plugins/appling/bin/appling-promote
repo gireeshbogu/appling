@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# appling-promote: turn a feature whose latest try passed into a skill folder in the library.
+# Refuses when the latest try failed or ran no tests: only tested work becomes a skill.
+#
+#   appling-promote <feature> <skill-name> [--app "App name"]
+. "$(cd "$(dirname "$0")/.." && pwd)/lib/common.sh"
+[ $# -ge 2 ] || { sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+feature="$(appling_slug "$1")"; skill="$(appling_skill_name "$2")"; shift 2
+app=""
+while [ $# -gt 0 ]; do case "$1" in --app) app="$2"; shift 2 ;; *) appling_die "unknown option: $1" ;; esac; done
+appling_load_config
+[ -n "$app" ] || app="${APPLING_APP_LABEL:-${APPLING_APP_NAME:-}}"
+[ -n "$skill" ] || appling_die "give a skill name, for example apple_pay"
+
+tdir="$APPLING_DIR/traces/$feature"
+try="$(appling_latest_try "$feature")"
+[ -n "$try" ] || appling_die "no tries for $feature. Build it first with /appling:feature."
+grep -q '"passed": true' "$try/result.json" 2>/dev/null \
+  || appling_die "the latest try ($(basename "$try")) did not pass. Only features that pass their tests become skills."
+if [ -f "$try/test-summary.json" ] && command -v python3 >/dev/null 2>&1; then
+  ran="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get("passedTests", d.get("totalTestCount", "")))' "$try/test-summary.json" 2>/dev/null)"
+  [ "$ran" = "0" ] && appling_die "the latest try passed but no tests ran. Add a test for the feature first."
+else
+  echo "appling: warning: no test summary found for $(basename "$try"); check the build log shows the feature's test ran." >&2
+fi
+
+dest="$APPLING_LIB/$skill"
+version=1
+if [ -f "$dest/SKILL.md" ]; then
+  old="$(appling_card_field "$dest/SKILL.md" version)"; case "$old" in ''|*[!0-9]*) old=1 ;; esac
+  version=$((old + 1))
+  mkdir -p "$dest/versions/v$old"
+  for item in "$dest"/*; do
+    [ "$(basename "$item")" = "versions" ] && continue
+    mv "$item" "$dest/versions/v$old/"
+  done
+  echo "appling: kept version $old in $dest/versions/v$old"
+fi
+mkdir -p "$dest/code" "$dest/tests" "$dest/proof/screens"
+
+for f in result.json test-summary.json command.txt code.diff new-files.txt notes.md; do
+  [ -f "$try/$f" ] && cp "$try/$f" "$dest/proof/"
+done
+k=0
+for img in "$try"/screens/*.png "$try"/attachments/*.png; do
+  [ -f "$img" ] || continue; k=$((k + 1)); [ "$k" -le 12 ] || break
+  cp "$img" "$dest/proof/screens/$(printf '%02d' "$k")-$(basename "$img")"
+done
+
+total=0; failed=0
+{
+  echo "# Every try of $feature"
+  echo
+  for t in "$tdir"/try-*; do
+    [ -d "$t" ] || continue
+    total=$((total + 1))
+    if grep -q '"passed": true' "$t/result.json" 2>/dev/null; then st=PASSED; else st=FAILED; failed=$((failed + 1)); fi
+    echo "## $(basename "$t"): $st"
+    [ -f "$t/notes.md" ] && sed '1d' "$t/notes.md"
+    if [ "$st" = FAILED ] && [ -s "$t/errors.txt" ]; then echo; echo "Errors:"; echo '```'; head -n 12 "$t/errors.txt"; echo '```'; fi
+    echo
+  done
+} > "$dest/proof/tries.md"
+
+cat > "$dest/proof/README.md" <<MD
+Proof for skill $skill, version $version
+
+- Feature: $feature
+- App: ${app:-unknown}
+- Tries: $total ($failed failed, then passed)
+- Passing try: $(basename "$try") on $(date -u +%Y-%m-%d)
+- Simulator: ${APPLING_DESTINATION:-platform=iOS Simulator,name=iPhone 16}
+- Trace in the app project: $try
+MD
+cat > "$dest/.pending" <<TXT
+version=$version
+feature=$feature
+app=$app
+promoted=$(date -u +%Y-%m-%d)
+TXT
+echo "appling: promoted $feature to skill $skill, version $version"
+echo "appling: folder: $dest"
+echo "appling: tries: $total, failed: $failed. Lessons to distil are in $dest/proof/tries.md"
+echo "appling: next: copy the generalised code into $dest/code, the test into $dest/tests, and write $dest/SKILL.md from ${APPLING_PLUGIN_ROOT}/templates/skill-card.md"

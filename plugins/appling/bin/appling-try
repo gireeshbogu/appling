@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# appling-try: run one try of a feature in the iPhone Simulator and record its trace.
+#
+#   appling-try <feature> [--only Target/Class[/test]] [--variant name] [-- extra xcodebuild args]
+#
+# Builds and runs the tests with xcodebuild, then saves everything about this try in
+# .appling/traces/<feature>/try-NNN/: the command, the code diff, the build log, the
+# errors, the test summary, the result bundle and any screenshots the tests attached.
+. "$(cd "$(dirname "$0")/.." && pwd)/lib/common.sh"
+
+if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+  sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
+  exit 2
+fi
+
+feature="$(appling_slug "$1")"; shift
+[ -n "$feature" ] || appling_die "give a feature name, for example: appling-try apple-pay-checkout"
+only=""; variant=""; extra=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --only) only="$2"; shift 2 ;;
+    --variant) variant="$(appling_slug "$2")"; shift 2 ;;
+    --) shift; extra=("$@"); break ;;
+    *) appling_die "unknown option: $1 (put xcodebuild options after --)" ;;
+  esac
+done
+
+appling_load_config
+[ -n "${APPLING_SCHEME:-}" ] || appling_die "no scheme set. Run /appling:setup first, or write APPLING_SCHEME in $APPLING_DIR/config.env"
+container=()
+if [ -n "${APPLING_WORKSPACE:-}" ]; then container=(-workspace "$APPLING_WORKSPACE")
+elif [ -n "${APPLING_PROJECT:-}" ]; then container=(-project "$APPLING_PROJECT"); fi
+dest="${APPLING_DESTINATION:-platform=iOS Simulator,name=iPhone 16}"
+
+tdir="$APPLING_DIR/traces/$feature"
+mkdir -p "$tdir"
+n=$(ls -d "$tdir"/try-* 2>/dev/null | wc -l | tr -d ' ')
+n=$((n + 1))
+try="$tdir/$(printf 'try-%03d' "$n")"
+mkdir -p "$try/screens"
+
+cmd=(xcodebuild test ${container[@]+"${container[@]}"} -scheme "$APPLING_SCHEME" -destination "$dest" -resultBundlePath "$try/Result.xcresult")
+[ -n "$only" ] && cmd+=("-only-testing:$only")
+cmd+=(${extra[@]+"${extra[@]}"})
+printf '%q ' "${cmd[@]}" > "$try/command.txt"; echo >> "$try/command.txt"
+
+head=""
+if git rev-parse --git-dir >/dev/null 2>&1; then
+  head="$(git rev-parse --short HEAD 2>/dev/null)"
+  git diff HEAD > "$try/code.diff" 2>/dev/null
+  git ls-files --others --exclude-standard -- . ':!.appling' > "$try/new-files.txt" 2>/dev/null
+fi
+
+started="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+t0=$(date +%s)
+echo "appling: try $n of $feature${variant:+ (variant $variant)}: building and testing in the Simulator..."
+"${cmd[@]}" > "$try/build.log" 2>&1
+code=$?
+dur=$(( $(date +%s) - t0 ))
+
+grep -E 'error:|\*\* (BUILD|TEST) FAILED|Test Case .* failed|XCTAssert|failed -|Testing failed|Fatal error|Thread [0-9]+: ' "$try/build.log" \
+  | grep -v '^note:' | awk '!seen[$0]++' | head -n 80 > "$try/errors.txt"
+
+if xcrun xcresulttool get test-results summary --path "$try/Result.xcresult" --compact > "$try/test-summary.json" 2>/dev/null; then :; else rm -f "$try/test-summary.json"; fi
+xcrun xcresulttool export attachments --path "$try/Result.xcresult" --output-path "$try/attachments" >/dev/null 2>&1 || rm -rf "$try/attachments"
+
+passed=false; [ "$code" -eq 0 ] && passed=true
+tests_run=""
+if [ -f "$try/test-summary.json" ] && command -v python3 >/dev/null 2>&1; then
+  tests_run="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get("totalTestCount",""))' "$try/test-summary.json" 2>/dev/null)"
+fi
+
+cat > "$try/result.json" <<JSON
+{
+  "feature": "$(appling_json_escape "$feature")",
+  "try": $n,
+  "variant": "$(appling_json_escape "$variant")",
+  "passed": $passed,
+  "exit_code": $code,
+  "tests_run": "${tests_run}",
+  "duration_s": $dur,
+  "started": "$started",
+  "scheme": "$(appling_json_escape "$APPLING_SCHEME")",
+  "destination": "$(appling_json_escape "$dest")",
+  "only_testing": "$(appling_json_escape "$only")",
+  "git_head": "$head"
+}
+JSON
+[ -f "$try/notes.md" ] || printf '# Try %s: %s\n\nWhat I changed and why (fill in):\n\n' "$n" "$feature" > "$try/notes.md"
+printf '%s\t%s\t%s\t%ss\n' "$(basename "$try")" "${variant:-main}" "$([ "$passed" = true ] && echo PASSED || echo FAILED)" "$dur" >> "$tdir/history.tsv"
+
+if [ "$passed" = true ]; then
+  echo "appling: try $n PASSED in ${dur}s${tests_run:+ ($tests_run tests)}."
+  [ "$tests_run" = "0" ] && echo "appling: warning: no tests ran. Check the --only name; a try with no tests is not proof."
+else
+  echo "appling: try $n FAILED in ${dur}s (exit $code). First errors:"
+  head -n 25 "$try/errors.txt" | sed 's/^/  /'
+  [ -s "$try/errors.txt" ] || tail -n 25 "$try/build.log" | sed 's/^/  /'
+fi
+echo "appling: trace saved in $try"
+echo "appling: write what you changed and why in $try/notes.md"
+exit "$code"

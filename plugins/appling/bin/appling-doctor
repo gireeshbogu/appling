@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# appling-doctor: check that this Mac and this project are ready for Appling.
+. "$(cd "$(dirname "$0")/.." && pwd)/lib/common.sh"
+ok() { printf '  ok       %s\n' "$*"; }
+miss() { printf '  MISSING  %s\n' "$*"; problems=$((problems + 1)); }
+problems=0
+echo "Appling check"
+[ "$(uname -s)" = "Darwin" ] && ok "macOS $(sw_vers -productVersion 2>/dev/null)" || miss "macOS (Appling needs a Mac with Xcode)"
+if xcodebuild -version >/dev/null 2>&1; then ok "$(xcodebuild -version | head -n 1)"; else miss "Xcode (install from the App Store, then run: sudo xcode-select -s /Applications/Xcode.app)"; fi
+if xcrun simctl list devices available >/dev/null 2>&1; then
+  ok "Simulator ($(xcrun simctl list devices available | grep -c 'iPhone') iPhone simulators available)"
+  booted="$(xcrun simctl list devices booted 2>/dev/null | grep -E '\(Booted\)' | sed -E 's/^ +//' | head -n 1)"
+  [ -n "$booted" ] && ok "booted: $booted" || echo "  note     no Simulator is booted yet; appling-try boots one when it runs the tests"
+else miss "iOS Simulator (open Xcode once and install an iOS platform)"; fi
+if command -v node >/dev/null 2>&1; then ok "Node $(node -v) (runs the XcodeBuildMCP server)"; else miss "Node.js 18+ (brew install node) for the XcodeBuildMCP server"; fi
+command -v python3 >/dev/null 2>&1 && ok "python3" || miss "python3 (comes with the Xcode command line tools)"
+mkdir -p "$APPLING_LIB" && ok "library: $APPLING_LIB ($(ls -d "$APPLING_LIB"/*/ 2>/dev/null | wc -l | tr -d ' ') skills)"
+appling_load_config
+if [ -f "$APPLING_DIR/config.env" ]; then
+  ok "project config: $APPLING_DIR/config.env (scheme ${APPLING_SCHEME:-not set})"
+else
+  echo "  note     no project config yet. In an Xcode project folder, run /appling:setup"
+fi
+[ "$problems" -eq 0 ] && echo "Ready." || echo "$problems thing(s) to fix first."
+exit "$problems"
