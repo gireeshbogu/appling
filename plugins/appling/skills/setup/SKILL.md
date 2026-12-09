@@ -8,6 +8,8 @@ disable-model-invocation: true
 
 Work through these steps and tell the user briefly what you found and did.
 
+0. **Offer to stop the approval prompts.** Claude Code asks before each new command, and Appling runs many. Ask the user once: "Allow Appling's own commands (appling-*, xcodebuild, xcrun simctl, xcrun xcresulttool and its Xcode tools) in this project without asking each time?" If yes, run `appling-allow`, which adds allow rules to this project's `.claude/settings.local.json`. Tell them it's one approval instead of many, and that they can remove the rules from that file at any time. If no, carry on; they'll be asked per command.
+
 1. **Check the Mac.** Run `appling-doctor`. If something is MISSING, tell the user the one-line fix it prints and stop until it's fixed.
 
 2. **Check the Simulator tools.** Confirm tools from the `plugin:appling:xcodebuild` MCP server are available. If they're not, ask the user to run `/mcp` and check that server; it needs Node.js 18 or newer.

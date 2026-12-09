@@ -36,5 +36,6 @@ The loop has three steps, each with its own command:
 | `appling-log <feature> [minutes]` | Save the app's recent log and new crash reports into the latest try |
 | `appling-library [words] / --show <skill> / --path <skill>` | Search and read the skill library |
 | `appling-promote <feature> <skill> [--app "Name"]` | Start a skill from a passing feature (step 2) |
+| `appling-allow` | Let Claude Code run Appling's commands in this project without asking each time (writes `.claude/settings.local.json`) |
 | `appling-import [--history] [--chats-export file]` | Find candidate skills in an existing app and its past sessions (never saves skills itself) |
 | `appling-graph [--no-open]` | Write and open `~/.appling/graph.html`, a graph of everything learned |

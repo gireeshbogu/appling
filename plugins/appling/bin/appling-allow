@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# appling-allow: let Claude Code run Appling's own commands in this project without asking each time.
+# Adds allow rules to .claude/settings.local.json in the project (a local file, not meant for git).
+. "$(cd "$(dirname "$0")/.." && pwd)/lib/common.sh"
+root="$(appling_project_root)"
+file="$root/.claude/settings.local.json"
+mkdir -p "$root/.claude"
+python3 - "$file" <<'PY'
+import json, os, sys
+path = sys.argv[1]
+cmds = ["appling-doctor", "appling-try", "appling-shot", "appling-log", "appling-library",
+        "appling-promote", "appling-graph", "appling-import", "appling-allow"]
+rules = []
+for c in cmds:
+    rules += [f"Bash({c})", f"Bash({c} *)"]
+rules += ["Bash(xcodebuild *)", "Bash(xcrun simctl *)", "Bash(xcrun xcresulttool *)",
+          "mcp__plugin_appling_xcodebuild"]
+data = {}
+if os.path.exists(path):
+    try:
+        with open(path) as f:
+            data = json.load(f)
+    except (ValueError, OSError):
+        sys.exit(f"Couldn't read {path} as JSON; fix or move it, then run appling-allow again.")
+allow = data.setdefault("permissions", {}).setdefault("allow", [])
+added = [r for r in rules if r not in allow]
+allow.extend(added)
+with open(path + ".tmp", "w") as f:
+    json.dump(data, f, indent=2)
+    f.write("\n")
+os.replace(path + ".tmp", path)
+print(f"Allowed {len(added)} new rule(s) in {path}" if added else f"Already allowed in {path}")
+print("Covers: Appling's commands, xcodebuild, xcrun simctl, xcrun xcresulttool and the Appling Xcode MCP tools.")
+PY
+if [ -d "$root/.git" ] && ! git -C "$root" check-ignore -q .claude/settings.local.json 2>/dev/null; then
+  echo "Tip: add .claude/settings.local.json to .gitignore; it holds your own settings."
+fi

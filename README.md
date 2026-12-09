@@ -178,6 +178,10 @@ your-app/.appling/
 
 Set `APPLING_HOME` to keep the library somewhere else, such as a synced folder or its own git repository.
 
+## Fewer approval prompts
+
+Claude Code asks before each new command, and Appling runs many. `/appling:setup` offers to allow Appling's own commands (`appling-*`, `xcodebuild`, `xcrun simctl`, `xcrun xcresulttool` and its Xcode tools) for the project in one step. It runs `appling-allow`, which adds the rules to the project's `.claude/settings.local.json`. Remove them from that file at any time.
+
 ## Updating
 
 ```sh
