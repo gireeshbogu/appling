@@ -14,7 +14,12 @@ If `.appling/config.env` doesn't exist, run the steps in `/appling:setup` first.
 
 ## 1. Write the feature spec
 
-Choose a short slug, e.g. `apple-pay-checkout`, and write `.appling/features/<slug>.md` from `${CLAUDE_PLUGIN_ROOT}/templates/feature-spec.md`. The most important part is the acceptance checks: what a person would see or be able to do when the feature works, each one something a UI test can check. Keep it to one feature. If the request is really several features, split it, tell the user, and build them one at a time, starting with the one the others depend on.
+Choose a short slug, e.g. `apple-pay-checkout`, and write `.appling/features/<slug>.md` from `${CLAUDE_PLUGIN_ROOT}/templates/feature-spec.md`. The most important part is the acceptance checks: what a person would see or be able to do when the feature works, each one something a UI test can check. Each check must prove the result, not just that nothing crashed:
+- **Bad:** "Tapping Bulge changes the image without crashing." A UI test can't see that the image changed, so it passes even if the button does nothing.
+- **Good:** "Tapping Bulge sets the photo's accessibility value to `bulge`; Reset sets it back to `none`." Expose the state the test needs (an accessibility value or identifier, a label, a count) and check it.
+- For anything only a person can judge, such as how a visual effect looks, add a check that takes a screenshot with `XCTAttachment` so the user can review it, and say so.
+
+Keep it to one feature. If the request is really several features, split it, tell the user, and build them one at a time, starting with the one the others depend on.
 
 ## 2. Confirm the checks with the user
 
