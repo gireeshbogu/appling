@@ -56,7 +56,7 @@ nav .links a:hover{color:var(--ink)}
 </style>
 <div class="navbar" id="navbar"><nav>
 <a class="logo" href="#top"><svg width="22" height="22" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 23V11M13 12C13 7 9 4 4 4c0 5 4 8 9 8zM13 15c0-5 4-8 9-8 0 5-4 8-9 8z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>appling</a>
-<div class="links"><a href="#how">How it works</a><a href="#skills">Skills</a><a href="#why">Why Appling</a><a href="#faq">FAQ</a><a href="#try">Try it</a><a href="#teams">Teams</a><a href="https://github.com/gireeshbogu/appling" target="_blank" rel="noopener">GitHub</a><a class="pill" href="#try">Install</a></div>
+<div class="links"><a href="#how">How it works</a><a href="#skills">Skills</a><a href="#why">Why Appling</a><a href="#faq">FAQ</a><a href="#try">Try it</a><a href="#docs">Docs</a><a href="#teams">Teams</a><a href="https://github.com/gireeshbogu/appling" target="_blank" rel="noopener">GitHub</a><a class="pill" href="#try">Install</a></div>
 </nav></div>
 <header class="band hero" id="top">
 <h1>Every app you ship teaches the next one.</h1>
@@ -528,6 +528,29 @@ nav .links a:hover{color:var(--ink)}
 .ev ul{list-style:none;margin:0;padding:0;display:grid;gap:18px}
 .ev li b{display:block;font-weight:600;color:var(--ink)}
 .ev li{color:var(--mute)}
+.docs{border-top:1px solid var(--line);padding-top:clamp(28px,4vw,48px)}
+.docs .sec-p a{color:var(--ink)}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(28px,3vw,48px)}
+.dgrid+.dgrid{margin-top:clamp(32px,4vw,56px)}
+.docs h3{font-size:18px;margin:0 0 14px}
+.flow{margin:0;padding:0;list-style:none;display:grid;gap:16px;counter-reset:d}
+.flow li{counter-increment:d;display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 12px;color:var(--mute)}
+.flow li::before{content:counter(d);grid-row:span 3;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--ink)}
+.flow li>*{grid-column:2}
+.flow b{color:var(--ink);font-weight:600}
+.docs code{font:500 13px/1.5 "JetBrains Mono",monospace;color:var(--ink);overflow-wrap:anywhere}
+.flow code,.fix code{display:block;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:2px 0}
+.cmds{border-top:1px solid var(--line)}
+.cmds div{display:grid;grid-template-columns:minmax(0,15.5em) minmax(0,1fr);gap:2px 16px;padding:11px 0;border-bottom:1px solid var(--line)}
+.cmds span{color:var(--mute);font-size:15px}
+.cmds i{font-style:normal;color:var(--mute)}
+@media (max-width:560px){.cmds div{grid-template-columns:minmax(0,1fr)}}
+.tips,.fix{margin:0;padding:0;list-style:none;display:grid;gap:16px}
+.tips li,.fix li{color:var(--mute)}
+.tips b,.fix b{display:block;color:var(--ink);font-weight:600}
+.tips code{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12px}
+.fix a{color:var(--ink)}
+.fix code.inl{display:inline;padding:1px 6px;border-radius:6px;font-size:12px;margin:0}
 footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-top:22px}
 </style>
 <section class="band" id="how"><div class="wrap">
@@ -599,6 +622,47 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:
 <li><b>Explore: try better versions, or learn a new feature</b><code>/appling:evolve funhouse-mirror</code><code>/appling:practice</code></li>
 <li><b>See what it has learned</b><code>/appling:graph</code></li>
 </ol>
+</div></section>
+<section class="band" id="docs"><div class="wrap docs">
+<h2 class="sec-h">Docs</h2>
+<p class="sec-p">Everything you need to use Appling, on one screen. For more detail, read the <a href="https://github.com/gireeshbogu/appling#readme" target="_blank" rel="noopener">full guide on GitHub</a>.</p>
+<div class="dgrid">
+<div><h3>A normal day</h3>
+<ol class="flow">
+<li><b>Describe one feature</b><code>/appling:feature a Share button that saves the photo</code></li>
+<li><b>Confirm what "done" means</b><span>Claude lists checks, such as "tapping Share opens the share sheet". Say yes, or change them. No code is written before you agree.</span></li>
+<li><b>Let it try</b><span>It writes the code and a test, then builds and tests in the iPhone Simulator, recording every try. After 5 failed tries it stops and asks you.</span></li>
+<li><b>Look at it</b><span>Check the screenshots it took, or run the app yourself. Only you can say if it looks right.</span></li>
+<li><b>Save it</b><code>/appling:save share-photo</code><span>Use the feature name Claude gives you. Now every app you build can reuse it.</span></li>
+</ol></div>
+<div><h3>All commands</h3>
+<div class="cmds">
+<div><code>/appling:new <i>Name about</i></code><span>Make a new app, ready to go</span></div>
+<div><code>/appling:setup</code><span>Use an app you already have</span></div>
+<div><code>/appling:import</code><span>Find skills already in that app</span></div>
+<div><code>/appling:feature <i>what it does</i></code><span>Build one feature, with a test</span></div>
+<div><code>/appling:save <i>feature</i></code><span>Keep a passing feature as a skill</span></div>
+<div><code>/appling:evolve <i>feature</i></code><span>Try better versions and keep the best</span></div>
+<div><code>/appling:practice</code><span>Get ideas for what to learn next</span></div>
+<div><code>/appling:library <i>words</i></code><span>Search your skills</span></div>
+<div><code>/appling:graph</code><span>See a map of what it has learned</span></div>
+</div></div>
+</div>
+<div class="dgrid">
+<div><h3>Good to know</h3>
+<ul class="tips">
+<li><b>One feature at a time</b>Small features pass sooner and make better skills. "Add a Share button" works better than "build the whole photo editor".</li>
+<li><b>All your apps share one library</b>Skills live in <code>~/.appling/library</code> on your Mac. Each app keeps its own tries in its <code>.appling</code> folder.</li>
+<li><b>The Simulator can't test everything</b>The camera, Face ID and Apple Pay are faked in tests. Check them on your iPhone before you ship.</li>
+<li><b>Fewer questions</b>Appling's own commands run without asking. Claude Code still asks before it changes your code or runs anything else.</li>
+</ul></div>
+<div><h3>If something goes wrong</h3>
+<ul class="fix">
+<li><b>Get the newest version</b>In Terminal, then start Claude Code again:<code>claude plugin update appling@appling</code></li>
+<li><b>Check your Mac</b>Ask Claude to run <code class="inl">appling-doctor</code>. It checks Xcode, the Simulator and your settings, and gives a one-line fix for anything missing.</li>
+<li><b>Still stuck?</b><a href="https://github.com/gireeshbogu/appling/issues" target="_blank" rel="noopener">Open a GitHub issue</a> with what you typed and what you saw.</li>
+</ul></div>
+</div>
 </div></section>
 <section class="band" id="teams"><div class="wrap ev teams">
 <div><h2 class="sec-h">For teams <span style="color:var(--mute);font-weight:500">(coming soon)</span></h2><p class="sec-p" style="margin:0">The plugin stays free and open source, with everything it does today. For teams building several apps, we're planning a paid service for the parts that need a server.</p><a class="pill" href="https://github.com/gireeshbogu/appling/issues/new?template=teams-waitlist.yml" target="_blank" rel="noopener">Join the team waitlist</a><small>This opens a short form on GitHub. Nothing here is built yet, so tell us what your team would actually use.</small></div>
