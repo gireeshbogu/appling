@@ -5,8 +5,24 @@ APPLING_PLUGIN_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 appling_die() { echo "appling: $*" >&2; exit 1; }
 
+# The project root is the nearest folder, from here upwards, that has an .appling/config.env;
+# otherwise the nearest with an Xcode project or workspace; otherwise the current folder.
+# (Not the git root: a git repository can hold many apps, or sit above them, such as a home folder.)
 appling_project_root() {
-  git rev-parse --show-toplevel 2>/dev/null || pwd
+  d="$(pwd -P)"
+  while [ -n "$d" ] && [ "$d" != "/" ]; do
+    [ -f "$d/.appling/config.env" ] && { echo "$d"; return; }
+    d="$(dirname "$d")"
+  done
+  d="$(pwd -P)"
+  while [ -n "$d" ] && [ "$d" != "/" ]; do
+    for f in "$d"/*.xcworkspace "$d"/*.xcodeproj; do
+      case "$f" in */project.xcworkspace) continue ;; esac
+      [ -e "$f" ] && { echo "$d"; return; }
+    done
+    d="$(dirname "$d")"
+  done
+  pwd -P
 }
 # APPLING_DIR can be set to keep traces in another project, e.g. the main checkout while testing a git worktree.
 APPLING_DIR="${APPLING_DIR:-$(appling_project_root)/.appling}"
