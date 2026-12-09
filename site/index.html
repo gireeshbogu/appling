@@ -1062,6 +1062,10 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{const tls=[master].filter(B
 }
 
 {const nb=document.getElementById('navbar');const f=()=>nb.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',f,{passive:true});f()}
+
+{/* A shared link like #docs: jump again once the page above has finished growing. */
+const go=()=>{const t=location.hash&&document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()};
+if(location.hash){addEventListener('load',()=>{go();setTimeout(go,400)},{once:true});document.fonts.ready.then(go)}}
 </script>
 </body>
 </html>
