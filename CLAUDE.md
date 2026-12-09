@@ -2,6 +2,8 @@
 
 This repo is a Claude Code plugin marketplace with one plugin, Appling. It also holds the landing page.
 
+**Start here:** `docs/HANDOFF.md` says where the project stands, what was tested on a real Mac, what's still untested, and how the owner likes to work.
+
 ## Layout
 
 - `.claude-plugin/marketplace.json`: the marketplace. Don't put a `version` here; it comes from the plugin's own manifest.
@@ -16,6 +18,7 @@ This repo is a Claude Code plugin marketplace with one plugin, Appling. It also 
   - `hooks/`: `hooks.json` and `approve.py`, which approves only Appling's own commands and files. Keep it narrow: anything that changes the user's code, reads past chats or runs other commands must still ask.
   - `templates/`: the skill card, feature spec and graph page; `templates/new-app/` is the Xcode project `appling-new` copies (`__NAME__`, `__BUNDLE__`, `__TEAM__` are filled in)
 - `download/appling.zip`: the plugin zipped for manual installs. Rebuild it on every release.
+- `docs/HANDOFF.md`: current status and next steps; update it when something important changes
 - `site/index.html`: the landing page, one self-contained file. Cloudflare Pages deploys it from `main`.
 
 ## Rules
