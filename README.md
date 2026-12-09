@@ -48,7 +48,7 @@ Or, inside a Claude Code session, run `/plugin marketplace add gireeshbogu/appli
 
 Check that it loaded: type `/appling:` in a session and the commands appear. Run `/mcp` and look for `plugin:appling:xcodebuild`.
 
-**Without the marketplace:** download `appling.zip` from the [latest release](https://github.com/gireeshbogu/appling/releases/latest), unzip it, and either run `claude --plugin-dir ~/Downloads/appling` from your project folder (one session), or move the folder to `~/.claude/skills/appling` (every session).
+**Without the marketplace:** download [`appling.zip`](https://github.com/gireeshbogu/appling/raw/main/download/appling.zip), unzip it, and either run `claude --plugin-dir ~/Downloads/appling` from your project folder (one session), or move the folder to `~/.claude/skills/appling` (every session).
 
 ## First run
 
