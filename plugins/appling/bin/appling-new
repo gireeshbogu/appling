@@ -1,0 +1,142 @@
+#!/usr/bin/env bash
+# appling-new: create a new iPhone app that is ready for Appling, with no Xcode setup screens.
+#   appling-new <Name> [--org com.yourname] [--team TEAMID] [--sim "iPhone 17"]
+# Creates a SwiftUI app with a UI test target and a shared scheme, writes .appling/config.env,
+# starts a git repository, and allows Appling's commands in the project.
+# It creates the app in the current folder when that folder is named <Name> (or is empty),
+# otherwise in a new <Name> subfolder.
+. "$(cd "$(dirname "$0")/.." && pwd)/lib/common.sh"
+
+name="" org="" team="" sim=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --org) org="$2"; shift 2 ;;
+    --team) team="$2"; shift 2 ;;
+    --sim) sim="$2"; shift 2 ;;
+    -h|--help) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -*) appling_die "unknown option: $1" ;;
+    *) [ -z "$name" ] && name="$1" || appling_die "one app name only (got '$name' and '$1')"; shift ;;
+  esac
+done
+[ -n "$name" ] || appling_die "usage: appling-new <Name> [--org com.yourname] [--team TEAMID]"
+
+# Swift type names and Xcode targets: letters and digits, starting with a letter. "fun cam" -> "FunCam".
+clean="$(printf '%s' "$name" | python3 -c 'import re,sys; w=re.findall(r"[A-Za-z0-9]+", sys.stdin.read()); print("".join(x[:1].upper()+x[1:] for x in w))')"
+[ -n "$clean" ] || appling_die "the app name needs letters or digits"
+case "$clean" in [0-9]*) clean="App$clean" ;; esac
+[ "$clean" != "$name" ] && echo "appling: using '$clean' as the app and target name"
+name="$clean"
+
+# Where to create it.
+here="$(pwd -P)"
+base="$(basename "$here")"
+lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
+visible="$(ls -A "$here" 2>/dev/null | grep -v -E '^(\.DS_Store|\.claude|\.git|\.appling)$' | head -n 1)"
+if [ "$(lower "$base")" = "$(lower "$name")" ] || [ -z "$visible" ]; then
+  dir="$here"
+else
+  dir="$here/$name"
+fi
+ls "$dir"/*.xcodeproj >/dev/null 2>&1 && appling_die "$dir already has an Xcode project. For an existing app, run /appling:setup there instead."
+[ -e "$dir/$name" ] && appling_die "$dir/$name already exists"
+mkdir -p "$dir"
+
+# Bundle ID: com.<your Mac user name>.<appname>, unless --org is given. You choose it; it only has to be
+# unique if you publish to the App Store, and you can change it later in Xcode.
+if [ -z "$org" ]; then
+  user="$(id -un | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9')"
+  org="com.${user:-me}"
+fi
+org="$(printf '%s' "$org" | tr -cd 'A-Za-z0-9.-' | sed -E 's/^\.+//; s/\.+$//')"
+bundle="$org.$(lower "$name")"
+
+# Signing team, so the app can also run on your iPhone: taken from your Apple Development certificate.
+# Not needed for the Simulator. If none is found, pick a team later in Xcode (Signing & Capabilities).
+if [ -z "$team" ] && command -v security >/dev/null 2>&1; then
+  team="$(security find-certificate -a -c "Apple Development" -p 2>/dev/null \
+    | awk '/BEGIN CERT/{c++} c==1' | openssl x509 -noout -subject 2>/dev/null \
+    | sed -nE 's/.*OU ?= ?([A-Z0-9]{10}).*/\1/p' | head -n 1)"
+fi
+
+# Copy the template, filling in the names.
+tpl="$APPLING_PLUGIN_ROOT/templates/new-app"
+TPL="$tpl" DIR="$dir" NAME="$name" BUNDLE="$bundle" TEAM="$team" python3 - <<'PY' || exit 1
+import os, shutil
+tpl, dst = os.environ["TPL"], os.environ["DIR"]
+sub = {"__NAME__": os.environ["NAME"], "__BUNDLE__": os.environ["BUNDLE"], "__TEAM__": os.environ["TEAM"]}
+def fill(s):
+    for k, v in sub.items():
+        s = s.replace(k, v)
+    return s
+for root, dirs, files in os.walk(tpl):
+    rel = os.path.relpath(root, tpl)
+    out = os.path.join(dst, fill(rel)) if rel != "." else dst
+    os.makedirs(out, exist_ok=True)
+    for f in files:
+        src = os.path.join(root, f)
+        target = os.path.join(out, ".gitignore" if (rel == "." and f == "gitignore") else fill(f))
+        if os.path.exists(target) and f == "gitignore":
+            continue
+        with open(src, encoding="utf-8") as fh:
+            text = fh.read()
+        with open(target, "w", encoding="utf-8") as fh:
+            fh.write(fill(text))
+PY
+
+# Pick a Simulator: the plain iPhone model on the newest iOS, e.g. "iPhone 17".
+if [ -z "$sim" ]; then
+  sim="$(xcrun simctl list devices available -j 2>/dev/null | python3 -c '
+import json, re, sys
+try:
+    d = json.load(sys.stdin)["devices"]
+except Exception:
+    sys.exit()
+best = None
+for runtime, devs in d.items():
+    m = re.search(r"iOS-(\d+)-(\d+)", runtime)
+    if not m:
+        continue
+    ver = (int(m.group(1)), int(m.group(2)))
+    for x in devs:
+        n = x.get("name", "")
+        mm = re.fullmatch(r"iPhone (\d+)( Pro| Pro Max| Plus| Air|e)?", n)
+        if not mm:
+            continue
+        key = (ver, int(mm.group(1)), mm.group(2) is None)
+        if best is None or key > best[0]:
+            best = (key, n)
+print(best[1] if best else "")
+')"
+fi
+sim="${sim:-iPhone 16}"
+
+mkdir -p "$dir/.appling/features"
+cat > "$dir/.appling/config.env" <<EOF
+APPLING_WORKSPACE=""
+APPLING_PROJECT="$name.xcodeproj"
+APPLING_SCHEME="$name"
+APPLING_DESTINATION="platform=iOS Simulator,name=$sim"
+APPLING_APP_NAME="$name"
+APPLING_BUNDLE_ID="$bundle"
+APPLING_APP_LABEL="$name"
+APPLING_UI_TEST_TARGET="${name}UITests"
+EOF
+
+# A git repository of its own, so /appling:evolve can try versions side by side.
+if [ ! -d "$dir/.git" ] && command -v git >/dev/null 2>&1; then
+  git -C "$dir" init -q 2>/dev/null && git -C "$dir" add -A 2>/dev/null \
+    && git -C "$dir" commit -q -m "New app $name, made with Appling" 2>/dev/null \
+    || true
+fi
+
+(cd "$dir" && "$APPLING_PLUGIN_ROOT/bin/appling-allow" >/dev/null 2>&1) || true
+
+echo "Created $name in $dir"
+echo "  app:        $name (SwiftUI, iPhone, iOS 17+)"
+echo "  UI tests:   ${name}UITests (one launch test to start)"
+echo "  bundle ID:  $bundle"
+if [ -n "$team" ]; then echo "  team:       $team (from your Apple Development certificate)"
+else echo "  team:       none yet. Fine for the Simulator; to run on your iPhone, pick a team in Xcode > Signing & Capabilities"; fi
+echo "  simulator:  $sim"
+[ "$dir" != "$here" ] && echo "Note: the app is in a new folder. Start Claude Code there: cd \"$dir\" && claude"
+echo "Next: appling-try setup-check (first build takes a few minutes), then /appling:feature <what the app should do>"

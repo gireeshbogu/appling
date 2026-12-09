@@ -13,7 +13,8 @@ This repo is a Claude Code plugin marketplace with one plugin, Appling. It also 
   - `bin/appling-*`: helper commands, on PATH while the plugin is enabled
   - `lib/common.sh`: shared by every helper
   - `lib/graph.py` and `lib/importer.py`: used by `appling-graph` and `appling-import`
-  - `templates/`: the skill card, feature spec and graph page
+  - `hooks/`: `hooks.json` and `approve.py`, which approves only Appling's own commands and files. Keep it narrow: anything that changes the user's code, reads past chats or runs other commands must still ask.
+  - `templates/`: the skill card, feature spec and graph page; `templates/new-app/` is the Xcode project `appling-new` copies (`__NAME__`, `__BUNDLE__`, `__TEAM__` are filled in)
 - `download/appling.zip`: the plugin zipped for manual installs. Rebuild it on every release.
 - `site/index.html`: the landing page, one self-contained file. Cloudflare Pages deploys it from `main`.
 
@@ -28,7 +29,7 @@ This repo is a Claude Code plugin marketplace with one plugin, Appling. It also 
 
 ```sh
 bash -n plugins/appling/bin/*
-python3 -m py_compile plugins/appling/lib/*.py
+python3 -m py_compile plugins/appling/lib/*.py plugins/appling/hooks/*.py
 claude plugin validate .
 claude plugin validate ./plugins/appling
 ```

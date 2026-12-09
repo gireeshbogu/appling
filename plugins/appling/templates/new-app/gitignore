@@ -1,0 +1,10 @@
+# Xcode
+xcuserdata/
+DerivedData/
+*.xcuserstate
+build/
+# Appling: tries stay on this Mac; config and feature specs are tracked
+.appling/traces/
+# Claude Code: your own settings
+.claude/settings.local.json
+.DS_Store

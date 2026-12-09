@@ -22,7 +22,7 @@ The loop has three steps, each with its own command:
 - **Library first.** Before writing a feature, run `appling-library <keywords>` and read the matching cards with `appling-library --show <skill>`. Reuse their code and follow their "What went wrong" notes.
 - **One feature at a time, with a test.** Every feature gets an automatic test that checks what a person would see, written before or with the code.
 - **Every try is recorded.** Run tests with `appling-try <feature>`, never with bare `xcodebuild test`, so the try is saved in `.appling/traces/<feature>/`. After each try, write what you changed and why in that try's `notes.md`.
-- **Look as well as test.** Use the xcodebuild MCP tools (server `plugin:appling:xcodebuild`) to build, run, screenshot and tap through the app, and save key screens with `appling-shot <feature> <label>`.
+- **Look as well as test.** Save screens with `appling-shot <feature> <label>` (add `--launch` to open the app first) and read them. The xcodebuild MCP tools (server `plugin:appling:xcodebuild`) are optional extras for tapping through the app.
 - **Only tested work becomes a skill.** `appling-promote` refuses features whose latest try failed or ran no tests. Don't work around it.
 - **Be honest about the Simulator.** Mark skills `simulator-tested` unless the user confirms a real-iPhone check. The Simulator has no real camera, Back Tap or health sensors, and system sheets (Apple Pay, Face ID, permission alerts) usually have to be stubbed in UI tests.
 
@@ -32,7 +32,8 @@ The loop has three steps, each with its own command:
 |---|---|
 | `appling-doctor` | Check Xcode, Simulator, Node and the project config |
 | `appling-try <feature> [--only Target/Class] [--variant v2] [-- xcodebuild args]` | One recorded try: build, test, save the trace, print the result |
-| `appling-shot <feature> [label]` | Save a Simulator screenshot into the latest try |
+| `appling-shot <feature> [label] [--launch]` | Save a Simulator screenshot into the latest try; `--launch` opens the app first |
+| `appling-new <Name>` | Create a new app with a UI test target, ready for Appling |
 | `appling-log <feature> [minutes]` | Save the app's recent log and new crash reports into the latest try |
 | `appling-library [words] / --show <skill> / --path <skill>` | Search and read the skill library |
 | `appling-promote <feature> <skill> [--app "Name"]` | Start a skill from a passing feature (step 2) |

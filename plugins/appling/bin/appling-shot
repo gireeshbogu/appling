@@ -1,11 +1,21 @@
 #!/usr/bin/env bash
 # appling-shot: save a Simulator screenshot into the latest try of a feature.
 #
-#   appling-shot <feature> [label]
+#   appling-shot <feature> [label] [--launch]
+#   --launch opens the app on the Simulator first (it's installed by the last appling-try).
 . "$(cd "$(dirname "$0")/.." && pwd)/lib/common.sh"
-[ $# -ge 1 ] || { sed -n '2,4p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+launch=0; args=()
+for a in "$@"; do [ "$a" = "--launch" ] && launch=1 || args+=("$a"); done
+set -- ${args[@]+"${args[@]}"}
+[ $# -ge 1 ] || { sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 feature="$(appling_slug "$1")"; label="$(appling_slug "${2:-screen}")"
 appling_load_config
+if [ "$launch" -eq 1 ]; then
+  [ -n "${APPLING_BUNDLE_ID:-}" ] || appling_die "no APPLING_BUNDLE_ID in .appling/config.env"
+  xcrun simctl launch --terminate-running-process "${APPLING_SIMULATOR:-booted}" "$APPLING_BUNDLE_ID" >/dev/null 2>&1 \
+    || appling_die "could not open $APPLING_BUNDLE_ID. Run appling-try first so the app is installed on a booted Simulator."
+  sleep 3
+fi
 try="$(appling_latest_try "$feature")"
 [ -n "$try" ] || appling_die "no tries yet for $feature. Run appling-try $feature first."
 mkdir -p "$try/screens"

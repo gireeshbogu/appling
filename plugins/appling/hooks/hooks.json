@@ -1,0 +1,17 @@
+{
+  "description": "Approve Appling's own commands and its own files without a prompt. Everything else still asks as usual. Set APPLING_NO_AUTO_APPROVE=1 to turn this off.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Read|Glob|Grep|Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/approve.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

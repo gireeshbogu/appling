@@ -51,7 +51,7 @@ Repeat until the feature's test passes, for **at most 5 tries**:
    - read `errors.txt`, and `build.log` around the first error
    - look at screenshots the test attached in the try's `attachments/` folder
    - if the app crashed or misbehaved, run `appling-log <slug>`
-   - when the screen matters, run the app with the xcodebuild MCP tools, take a screenshot, read the accessibility tree, and tap through the flow yourself
+   - when the screen matters, run `appling-shot <slug> <label> --launch` and read the PNG it prints. If the xcodebuild MCP tools are available, you can also tap through the flow and read the accessibility tree with them; save screens with `appling-shot` rather than reading the temporary files those tools write
 3. Make **one** focused change.
 4. Write in the try's `notes.md`: what failed, what you think the cause was, and what you changed. These notes become the skill's lessons, so be specific (e.g. "Payment sheet never appeared: merchant ID was missing from the entitlements").
 
@@ -59,7 +59,7 @@ If it still fails after 5 tries, stop. Tell the user what you tried, what you th
 
 ## 6. Look at it
 
-After the test passes, run the app with the xcodebuild MCP tools and walk the flow once as a person would. Save the key screens with `appling-shot <slug> <label>`, such as `appling-shot apple-pay-checkout done-screen`. Check layout, spacing, text that doesn't fit, dark mode and Dynamic Type. If something looks wrong, fix it and run `appling-try` again so the passing try matches the final code.
+After the test passes, look at it as a person would. The test's own screenshots are in the try's `attachments/` folder. Save more with `appling-shot <slug> <label> --launch`, such as `appling-shot apple-pay-checkout start-screen --launch`, and read the PNG it prints. If the xcodebuild MCP tools are available, walk the flow with them too. Check layout, spacing, text that doesn't fit, dark mode and Dynamic Type. If something looks wrong, fix it and run `appling-try` again so the passing try matches the final code.
 
 ## 7. Report
 

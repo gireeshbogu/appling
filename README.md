@@ -34,8 +34,8 @@ Version 0.2 is an early release for testing. Every part has been tested against 
 
 - A Mac with **Xcode** and at least one iOS Simulator
 - **Claude Code**, signed in with your Claude account. You don't need an API key.
-- **Node.js 18 or newer** (`brew install node`). It runs [XcodeBuildMCP](https://github.com/getsentry/XcodeBuildMCP), which lets Claude build, run, screenshot and tap your app in the Simulator.
-- An Xcode project with a **UI test target** (see [First run](#first-run))
+- Optional: **Node.js 18 or newer** (`brew install node`). It runs [XcodeBuildMCP](https://github.com/getsentry/XcodeBuildMCP), which lets Claude tap through your app in the Simulator. Appling builds, tests and takes screenshots without it.
+- For an existing app, a **UI test target** (see [First run](#first-run)). `/appling:new` creates one for new apps.
 
 ## Install
 
@@ -48,18 +48,34 @@ claude plugin install appling@appling
 
 Or, inside a Claude Code session, run `/plugin marketplace add gireeshbogu/appling` and then `/plugin install appling@appling`. If an install inside a session fails and you have no GitHub SSH key, start Claude Code with `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`.
 
-Check that it loaded: type `/appling:` in a session and the commands appear. Run `/mcp` and look for `plugin:appling:xcodebuild`.
+Check that it loaded: type `/appling:` in a session and the commands appear.
 
 **Without the marketplace:** download [`appling.zip`](https://github.com/gireeshbogu/appling/raw/main/download/appling.zip), unzip it, and either run `claude --plugin-dir ~/Downloads/appling` from your project folder (one session), or move the folder to `~/.claude/skills/appling` (every session).
 
 ## First run
 
+### A new app
+
+```sh
+mkdir Wobble && cd Wobble && claude
+```
+```text
+/appling:new Wobble a funhouse mirror camera
+```
+
+That's all the setup. Appling creates a SwiftUI iPhone app with a UI test target, so you skip Xcode's new-project screens. It:
+- sets the bundle ID to `com.<your Mac user name>.wobble`. You can change it in Xcode later.
+- takes the signing team from your Apple Development certificate, if you have one, so the app can also run on your iPhone
+- writes Appling's settings, starts a git repository and runs one test try to prove it builds (a few minutes the first time)
+- suggests the first features to build
+
+### An app you already have
+
 1. **Add a UI test target, once per app.** Appling proves every feature with a UI test, and it doesn't edit Xcode project files to add targets itself.
-   - **New app:** in File > New > Project > iOS > App, set **Testing System** to "XCTest for Unit and UI Tests". Xcode won't let you continue until **Organization Identifier** is filled in: you don't look this up, you choose it. Use a reverse-domain name such as `com.yourname` (it only has to be unique if you publish to the App Store).
-   - **Existing app:** choose File > New > Target > UI Testing Bundle, with your app as the target to test.
+   In Xcode choose File > New > Target > UI Testing Bundle, with your app as the target to test. (Making a new app in Xcode yourself instead of with `/appling:new`? Set **Testing System** to "XCTest for Unit and UI Tests", and type any **Organization Identifier**, such as `com.yourname`: you choose it, you don't look it up.)
 2. **Open your project folder in Terminal and start Claude Code** with `claude`.
 3. **Run `/appling:setup`.** Claude:
-   - checks Xcode, the Simulator and Node
+   - checks Xcode and the Simulator
    - finds your scheme and a simulator
    - writes `.appling/config.env`
    - runs one test try to prove the loop works
@@ -136,6 +152,7 @@ Click a skill to see its versions, apps, tries, lessons and folder.
 
 | Command | What it does |
 |---|---|
+| `/appling:new <Name> [about]` | Create a new app with a UI test target, ready for Appling |
 | `/appling:setup` | Prepare a project: check the Mac, find the scheme and simulator, run one test try |
 | `/appling:import [folder]` | Find candidate skills in an existing app and, with your OK, its past sessions |
 | `/appling:feature <sentence>` | Confirm checks, then build the feature with a test, recording every try |
@@ -178,9 +195,16 @@ your-app/.appling/
 
 Set `APPLING_HOME` to keep the library somewhere else, such as a synced folder or its own git repository.
 
-## Fewer approval prompts
+## Approval prompts
 
-Claude Code asks before each new command, and Appling runs many. `/appling:setup` offers to allow Appling's own commands (`appling-*`, `xcodebuild`, `xcrun simctl`, `xcrun xcresulttool`, its Xcode tools, reading its templates and library, and writing skills into the library) for the project in one step. It runs `appling-allow`, which adds the rules to the project's `.claude/settings.local.json`. Remove them from that file at any time.
+Appling comes with a small hook that approves only its own work, so you aren't asked a dozen times:
+- its `appling-*` commands, except reading past sessions (`appling-import --history`), which always asks
+- read-only Xcode queries, such as listing schemes and simulators
+- reading its own files and your skill library, and writing new skills into the library
+
+Everything else, such as editing your app's code or any other command, asks as usual. To turn the hook off, start Claude Code with `APPLING_NO_AUTO_APPROVE=1`. You can read exactly what it approves in [`plugins/appling/hooks/approve.py`](plugins/appling/hooks/approve.py).
+
+For builds that Claude runs with plain `xcodebuild`, `/appling:setup` also offers to allow Appling's own commands (`appling-*`, `xcodebuild`, `xcrun simctl`, `xcrun xcresulttool`, its Xcode tools, reading its templates and library, and writing skills into the library) for the project in one step. It runs `appling-allow`, which adds the rules to the project's `.claude/settings.local.json`. Remove them from that file at any time.
 
 ## Updating
 

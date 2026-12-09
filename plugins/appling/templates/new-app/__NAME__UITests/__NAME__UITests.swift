@@ -1,0 +1,22 @@
+import XCTest
+
+final class __NAME__UITests: XCTestCase {
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+    }
+
+    /// The app starts and shows its first screen. Appling's setup check runs this test.
+    @MainActor
+    func testAppLaunches() throws {
+        let app = XCUIApplication()
+        // Lets app code tell it's under a UI test, e.g. to load sample data instead of the camera.
+        app.launchArguments += ["-appling-uitest"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["appTitle"].waitForExistence(timeout: 10))
+
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "launch"
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+}

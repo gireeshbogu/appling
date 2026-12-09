@@ -12,7 +12,7 @@ Work through these steps and tell the user briefly what you found and did.
 
 1. **Check the Mac.** Run `appling-doctor`. If something is MISSING, tell the user the one-line fix it prints and stop until it's fixed.
 
-2. **Check the Simulator tools.** Confirm tools from the `plugin:appling:xcodebuild` MCP server are available. If they're not, ask the user to run `/mcp` and check that server; it needs Node.js 18 or newer.
+2. **Simulator tools are optional.** If tools from the `plugin:appling:xcodebuild` MCP server are available, they let you tap through the app. If not, carry on: Appling's own commands build, test and take screenshots. Mention once that `/mcp` shows why that server didn't start (it needs Node.js 18 or newer).
 
 3. **Find the project.** From the project folder, look for `*.xcworkspace` (prefer it when present, e.g. with CocoaPods) or `*.xcodeproj`. Run `xcodebuild -list -json` (add `-workspace` or `-project`) to list the schemes and targets.
    - Pick the app's scheme. If there are several plausible ones, ask the user which.
