@@ -1,6 +1,6 @@
 # Appling: where things stand
 
-Handoff for a new session, written 9 December 2026 after the first real-Mac test. Read this, then `CLAUDE.md` for the repo rules.
+Handoff for a new session, written 9 December 2026 after the first real-Mac test, updated 11 December 2026 for 0.4.0 (backend and accounts). Read this, then `CLAUDE.md` for the repo rules.
 
 ## What Appling is
 
@@ -10,6 +10,7 @@ A Claude Code plugin that makes an AI coding agent better at building iPhone app
 - **Positioning:** "notes vs proof". Claude and Codex already have memory, so Appling keeps proven skills, not notes: working code, the test that proves it, and the record of every try. It runs on top of Claude Code; it doesn't replace it.
 - **Inspiration:** ASPIRE (Advanced Self-Practice and Iterative Refinement), adapted from tasks to iPhone features.
 - **Developer's role:** decides what to build, confirms what "done" means, judges how it looks, approves what ships. The agent stops and asks after 5 failed tries.
+- **Front to back (0.4.0):** the owner spends most app time on the backend, so Appling now covers the owner's own stack: Xcode, the Apple Developer account, GitHub, Supabase, Cloudflare and Sign in with Google. Backends are proven on local copies first; anything online asks first.
 
 ## Links
 
@@ -19,7 +20,7 @@ A Claude Code plugin that makes an AI coding agent better at building iPhone app
 - Install: `claude plugin marketplace add gireeshbogu/appling`, then `claude plugin install appling@appling`. Update: `claude plugin update appling@appling`.
 - Team waitlist: GitHub issue form `.github/ISSUE_TEMPLATE/teams-waitlist.yml`. Sign-ups are public issues labelled `teams-waitlist`.
 
-## Commands (plugin 0.3.0)
+## Commands (plugin 0.4.0)
 
 | Command | What it does |
 |---|---|
@@ -29,6 +30,8 @@ A Claude Code plugin that makes an AI coding agent better at building iPhone app
 | `/appling:feature <sentence>` | Confirm checks, then build with a test, recording every try (up to 5) |
 | `/appling:save <feature> <skill>` | Keep a passing feature as a skill, reviewed by the `skill-judge` agent |
 | `/appling:evolve`, `/appling:practice`, `/appling:library`, `/appling:graph` | Improve, learn next, search, see the map (`~/.appling/graph.html`) |
+| `/appling:stack <parts>` | Add `supabase`, `cloudflare`, `github`, `apple`, `google`: files first, proven locally, then connected online step by step with the user's OK |
+| `/appling:deploy [part]` | Check, show what will change, ask, deploy (`supabase db push`, `wrangler deploy`), check online |
 
 Helpers live in `plugins/appling/bin/appling-*`. A plugin hook, `hooks/approve.py`, approves only Appling's own commands and files.
 
@@ -60,7 +63,26 @@ Setup: the owner's MacBook Pro, macOS 26.6.1, Xcode 26.6, Claude Code 2.1.126 (S
 - `appling-shot --launch`.
 - Reading signing teams from the Apple Development certificate (`security` and `openssl`).
 
-**Next step:** act as a new user. Create a fresh app with `/appling:new` and check that a new app reuses Wobble's skills.
+**Next step (owner's call, 11 Dec):** skip the new-user test, since the owner is the user. Test 0.4.0 on the Mac: a new app with `/appling:new`, then `/appling:stack supabase cloudflare github apple`, then one full-stack feature saved as a skill.
+
+## Backend and accounts (0.4.0, 11 Dec 2026)
+
+**How it works:**
+- `appling-stack <parts>` writes files from `templates/stack/`: `supabase/` (via `supabase init`) plus `tests/database/appling_safety.test.sql` (every public table has RLS), `server/` (a Worker with `/health`, vitest tests through `@cloudflare/vitest-plugin`, `wrangler.jsonc`), `.github/workflows/appling-{server,database,ios}.yml` (iOS only on manual dispatch: Mac minutes cost more), and `<App>/Backend.swift`. It sets `APPLING_STACK` in `config.env`. `apple` and `google` write nothing; they are guided in the skill.
+- `appling-check <feature> server|db|signing|all` records a try of `"kind": "check"` in the same trace folder as `appling-try` tries (`"kind": "ios"`). `history.tsv` has a fifth column with the kind. Logs go through `appling_redact` (hides JWTs, `sb_` keys, database passwords).
+- `appling-try --with-backend` starts the local Supabase (and runs `migration up`) and `wrangler dev` on 127.0.0.1:8787, passes `TEST_RUNNER_APPLING_SUPABASE_URL`, `..._ANON_KEY` and `..._WORKER_URL` to the tests, and stops the Worker afterwards. The UI test forwards `APPLING_*` to the app through `launchEnvironment` (in the new-app template).
+- `appling-promote` needs the latest try of each kind to pass, with tests run. `appling-promote --finish <skill>` scans the skill for keys, passwords and secret files and removes `.pending` only if clean.
+- The hook approves `appling-check` except `signing` (Xcode may create App IDs and profiles) and `--reset` (wipes local data); it never approves `appling-stack`, `appling-promote --finish` or any deploy.
+- Skill cards have `kind` (feature or setup), `stack` and `backend` (none, local-tested, deploy-tested). The library, graph and skill-judge know them.
+- Order of tools for online steps: a command or file, then a connector, then the browser. There's no Google Cloud connector that makes OAuth clients (checked 11 Dec), so Google sign-in setup uses `gcloud` or Chrome.
+
+**Tested in the cloud session (Linux):**
+- The Worker template: `npm test` passes 2 tests in the real Workers runtime; `wrangler dev` answers `/health`; a broken route fails the check with clear errors.
+- The database tests on Postgres 16 + pgTAP with a stand-in `auth` schema: the safety test catches a table without RLS; the worked example (`templates/stack/supabase/examples/owned_rows*.sql`) passes 5 tests and catches a leaky policy.
+- `appling-stack`, `appling-check` (server and db, through a Supabase stand-in), `appling-try --with-backend` (fake xcodebuild: all three addresses arrive, the Worker answers and is stopped), promote's two gates, the secret scan, the graph and library, and 17 hook cases.
+- npm 10.9 (with Node 22) fails with "reading 'edgesOut'" on vitest 4; `appling_npm_install` retries with `npx npm@11`, which works.
+
+**Not yet tested on a real Mac:** the real Supabase stack in Docker (its images were too big to download in the cloud session), `supabase status -o env` key names on the owner's CLI version, `Backend.swift` compiling, Simulator apps reaching 127.0.0.1, the signing check, the GitHub workflows on GitHub, and every online step.
 
 ## Ideas discussed, not built
 
@@ -74,6 +96,7 @@ Setup: the owner's MacBook Pro, macOS 26.6.1, Xcode 26.6, Claude Code 2.1.126 (S
   - SSO, audit log and self-hosting
   - billing by verification runs, not seats
   - Rule: never move existing features out of the free plugin.
+- **Backend, later:** Google Cloud, AWS and Baseten beyond sign-in; Supabase Edge Functions; a skill that proves a Worker checks Supabase access tokens; cloud test backends as part of the paid team plan.
 - **Not done:**
   - landing-page demo terminal still shows `/appling:setup`, not `/appling:new`
   - no GitHub release or tags (users install from `main`)

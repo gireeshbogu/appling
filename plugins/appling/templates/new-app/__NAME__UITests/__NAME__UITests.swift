@@ -11,6 +11,8 @@ final class __NAME__UITests: XCTestCase {
         let app = XCUIApplication()
         // Lets app code tell it's under a UI test, e.g. to load sample data instead of the camera.
         app.launchArguments += ["-appling-uitest"]
+        // Hands Appling's local backend addresses to the app (appling-try --with-backend).
+        app.launchEnvironment.merge(ProcessInfo.processInfo.environment.filter { $0.key.hasPrefix("APPLING_") }) { _, new in new }
         app.launch()
         XCTAssertTrue(app.staticTexts["appTitle"].waitForExistence(timeout: 10))
 

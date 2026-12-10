@@ -32,4 +32,6 @@ Tell the user in a few lines: the app's name and folder, the bundle ID, whether 
 
 If they described the app, suggest the first 3 to 5 features as `/appling:feature` commands, smallest and most testable first. Put features the Simulator can't fully test, such as the camera, Face ID or Apple Pay, last, and say why. Mention any library skill that matches.
 
+If the app needs accounts, saved data that syncs, or a server (for example AI calls with a secret key), suggest `/appling:stack` before those features, and mention any setup skill in the library (`appling-library setup`).
+
 To open the app in Xcode: `open <AppName>.xcodeproj`.

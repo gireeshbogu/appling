@@ -64,13 +64,15 @@ let select=()=>{};
 function overview(){
   if(!S.length&&!P.length&&!C.length){panel.innerHTML=`<h3 style="margin-top:0">Nothing learned yet</h3><p>Already have an app? Run <code>/appling:import</code> to find what it can teach. Or build a feature with <code>/appling:feature</code> and keep it with <code>/appling:save</code>.</p><h3>Library</h3><code>${esc(DATA.library)}</code>`;return}
   const shared=[...S].sort((a,b)=>b.apps.length-a.apps.length||b.tries.length-a.tries.length).slice(0,6);
-  const sim=S.filter(s=>s.status!=='device-tested');
+  const sim=S.filter(s=>(s.stack||['ios']).includes('ios')&&s.status!=='device-tested');
+  const off=S.filter(s=>s.backend==='local-tested');
   const lessons=[...S].sort((a,b)=>String(b.updated).localeCompare(String(a.updated))).flatMap(s=>s.lessons.slice(0,1).map(l=>[s.name,l])).slice(0,5);
   const row=s=>`<div class="row" data-n="${esc(s.name)}"><b>/${esc(s.name)}</b><span>${s.apps.length} app${s.apps.length===1?'':'s'} · v${esc(s.version)}</span></div>`;
   panel.innerHTML=`<h3 style="margin-top:0">Most shared skills</h3>${shared.map(row).join('')||'<p class="meta">None yet.</p>'}
    ${P.length?`<h3>Not saved yet</h3>${P.map(p=>`<div class="row" data-p="${esc(p.feature)}"><b>${esc(p.feature)}</b><span>${p.tries.length} tries · last ${p.last}</span></div>`).join('')}`:''}
    ${C.length?`<h3>Found in your apps, not proven yet</h3>${C.slice(0,8).map(c=>`<div class="row" data-c="${esc(c.app+'|'+c.skill)}"><b>/${esc(c.skill)}</b><span>${esc(c.app)}</span></div>`).join('')}${C.length>8?`<p class="meta">and ${C.length-8} more</p>`:''}`:''}
    ${sim.length?`<h3>Still to check on a real iPhone</h3><p class="meta">${sim.length} of ${S.length} skills are only Simulator-tested.</p>`:''}
+   ${off.length?`<h3>Still to check online</h3><p class="meta">${off.length} skill${off.length===1?' has its':'s have their'} backend tested only on local copies.</p>`:''}
    ${lessons.length?`<h3>Recent lessons</h3><ul>${lessons.map(([n,l])=>`<li>${esc(l)} <span class="meta">/${esc(n)}</span></li>`).join('')}</ul>`:''}
    <h3>Library</h3><code>${esc(DATA.library)}</code>`;
   panel.querySelectorAll('[data-n]').forEach(e=>e.onclick=()=>select(e.dataset.n));
@@ -92,12 +94,14 @@ function detail(id){
     <h3>Trace</h3><code>${esc(p.path)}</code>`;}
   else{const s=S.find(x=>x.name===id);if(!s)return overview();
     panel.innerHTML=`<button class="back" type="button">← All skills</button><h2>/${esc(s.name)}</h2>
-    <div class="meta">version ${esc(s.version)}${s.older?` · ${s.older} older version${s.older===1?'':'s'} kept`:''} · ${esc(s.status)}${s.area?' · '+esc(s.area):''}</div>
+    <div class="meta">version ${esc(s.version)}${s.older?` · ${s.older} older version${s.older===1?'':'s'} kept`:''} · ${esc((s.stack||['ios']).includes('ios')?s.status:s.backend)}${s.area?' · '+esc(s.area):''}</div>
     ${s.desc?`<p>${esc(s.desc)}</p>`:''}
     <h3>Used by</h3>${s.apps.map(a=>`<span class="tag">${esc(a)}</span>`).join('')||'<p class="meta">No apps listed.</p>'}
     <h3>Tries</h3>${s.tries.length?`${dots(s.tries)}<p class="meta">${s.tries.filter(Boolean).length} of ${s.tries.length} passed${s.older?', across all versions':''}.</p>`:'<p class="meta">No tries recorded.</p>'}
     <h3>What went wrong before</h3>${s.lessons.length?`<ul>${s.lessons.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:'<p class="meta">No lessons written yet.</p>'}
-    ${s.status!=='device-tested'?'<h3>Still to check</h3><p class="meta">Only tested in the Simulator so far.</p>':''}
+    ${(s.stack||['ios']).filter(x=>x!=='ios').length?`<h3>Uses</h3>${s.stack.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}${s.kind==='setup'?'<p class="meta">A setup skill: accounts and services, set up and checked.</p>':''}`:''}
+    ${(s.stack||['ios']).includes('ios')&&s.status!=='device-tested'?'<h3>Still to check</h3><p class="meta">Only tested in the Simulator so far.</p>':''}
+    ${s.backend==='local-tested'?'<h3>Still to check online</h3><p class="meta">The backend is only tested on local copies so far.</p>':''}
     <h3>Folder</h3><code>${esc(s.path)}</code>`;}
   panel.querySelector('.back').onclick=()=>select(null);
 }

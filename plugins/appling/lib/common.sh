@@ -56,3 +56,56 @@ appling_json_escape() {
 appling_card_field() {
   awk -v k="$2" 'NR==1 && $0!="---"{exit} NR>1 && $0=="---"{exit} NR>1 { i=index($0,":"); if (i>0 && substr($0,1,i-1)==k) { v=substr($0,i+1); sub(/^[ \t]+/,"",v); gsub(/^"|"$/,"",v); print v; exit } }' "$1" 2>/dev/null
 }
+
+# --- Backend (0.4.0) ---------------------------------------------------------------
+
+# The Supabase command line tool: the installed one, otherwise through npx.
+appling_supabase() {
+  if command -v supabase >/dev/null 2>&1; then supabase "$@"
+  else npx --yes supabase "$@"; fi
+}
+
+# npm install in a folder. The npm that ships with Node 22 can fail with "reading 'edgesOut'"
+# on some packages; a newer npm installs them fine, so retry with it.
+appling_npm_install() {
+  (cd "$1" && npm install --no-audit --no-fund) && return 0
+  echo "appling: npm install failed; trying again with a newer npm"
+  (cd "$1" && npx --yes npm@11 install --no-audit --no-fund)
+}
+
+# Hides keys and passwords in logs before they are saved in a trace.
+appling_redact() {
+  sed -E \
+    -e 's/eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*/[key hidden]/g' \
+    -e 's/sb_(secret|publishable)_[A-Za-z0-9_-]+/[key hidden]/g' \
+    -e 's#(postgres(ql)?://[^:/@ ]+:)[^@ ]+@#\1[hidden]@#g' \
+    -e 's/((SECRET|SERVICE_ROLE|ANON|PUBLISHABLE|JWT)_?[A-Z_]*[=:][ "]*)[^" ]{12,}/\1[hidden]/g'
+}
+
+# Lowercase name with hyphens, for Worker and repo names: "FunCam" -> "fun-cam".
+appling_kebab() {
+  printf '%s' "$1" | sed -E 's/([a-z0-9])([A-Z])/\1-\2/g' | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//'
+}
+
+# Is this word in the project's APPLING_STACK? (appling_load_config first)
+appling_in_stack() {
+  case " ${APPLING_STACK:-} " in *" $1 "*) return 0 ;; esac
+  return 1
+}
+
+# The kind of a try: "ios" (appling-try) or "check" (appling-check).
+appling_try_kind() {
+  k="$(sed -n 's/.*"kind": *"\([a-z]*\)".*/\1/p' "$1/result.json" 2>/dev/null | head -n 1)"
+  echo "${k:-ios}"
+}
+
+# The latest try of one kind for a feature, or nothing.
+appling_latest_try_of() {
+  found=""
+  while IFS= read -r t; do
+    [ -n "$t" ] && [ "$(appling_try_kind "$t")" = "$2" ] && found="$t"
+  done <<EOF
+$(ls -d "$APPLING_DIR/traces/$1"/try-* 2>/dev/null | sort)
+EOF
+  echo "$found"
+}

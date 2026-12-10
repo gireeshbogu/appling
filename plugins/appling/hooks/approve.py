@@ -3,7 +3,14 @@
 
 Approves only Appling's own work, so a user isn't asked a dozen times on the first run:
   - Appling's helper commands (appling-*), optionally with APPLING_DIR=... in front and 2>&1 after,
-    except appling-import --history / --chats-export, which read past chats and always ask
+    except:
+      appling-import --history / --chats-export, which read past chats
+      appling-stack, which adds files to the user's project
+      appling-check ... signing, which may create App IDs and profiles in the Apple account
+      appling-check ... --reset, which deletes the local database's data
+      appling-promote --finish, which publishes a skill to the library
+    These always ask. Deploys (wrangler deploy, supabase db push, gh repo create ...) are never
+    approved here either.
   - read-only Xcode queries: xcodebuild -list / -showBuildSettings / -version,
     xcrun simctl list, xcrun xcresulttool get, optionally piped into grep, head, tail or wc
   - reading Appling's own files (the plugin folder and ~/.appling)
@@ -18,7 +25,8 @@ import shlex
 import sys
 
 APPLING_CMDS = {"appling-doctor", "appling-try", "appling-shot", "appling-log", "appling-library",
-                "appling-promote", "appling-graph", "appling-import", "appling-allow", "appling-new"}
+                "appling-promote", "appling-graph", "appling-import", "appling-allow", "appling-new",
+                "appling-check"}
 PIPE_OK = {"grep", "head", "tail", "wc"}
 UNSAFE = re.compile(r"[;&`<>\n\r]|\$\(|\|\|")
 PLUGIN_ROOT = os.environ.get("CLAUDE_PLUGIN_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -46,6 +54,10 @@ def first_segment_ok(words):
         cmd = os.path.basename(cmd)
     if cmd == "appling-import" and any(w.startswith(("--history", "--chats-export")) for w in words):
         return False  # reading past sessions or a chat export always asks the user
+    if cmd == "appling-check" and any(w in ("signing", "--reset") for w in words[1:]):
+        return False  # changes the Apple account, or deletes local data: always asks
+    if cmd == "appling-promote" and "--finish" in words[1:]:
+        return False  # the person sees the skill go into the library
     if cmd in APPLING_CMDS:
         return True
     if cmd == "xcodebuild" and len(words) > 1 and words[1] in ("-list", "-showBuildSettings", "-version"):

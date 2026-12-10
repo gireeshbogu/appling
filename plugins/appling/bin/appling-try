@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 # appling-try: run one try of a feature in the iPhone Simulator and record its trace.
 #
-#   appling-try <feature> [--only Target/Class[/test]] [--variant name] [-- extra xcodebuild args]
+#   appling-try <feature> [--only Target/Class[/test]] [--variant name] [--with-backend] [-- extra xcodebuild args]
+#
+# --with-backend starts the project's local backend first (Supabase and/or the Cloudflare Worker,
+# from APPLING_STACK) and passes their addresses to the UI tests as APPLING_SUPABASE_URL,
+# APPLING_SUPABASE_ANON_KEY and APPLING_WORKER_URL. The Worker is stopped again afterwards.
 #
 # Builds and runs the tests with xcodebuild, then saves everything about this try in
 # .appling/traces/<feature>/try-NNN/: the command, the code diff, the build log, the
@@ -9,17 +13,18 @@
 . "$(cd "$(dirname "$0")/.." && pwd)/lib/common.sh"
 
 if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
-  sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
   exit 2
 fi
 
 feature="$(appling_slug "$1")"; shift
 [ -n "$feature" ] || appling_die "give a feature name, for example: appling-try apple-pay-checkout"
-only=""; variant=""; extra=()
+only=""; variant=""; extra=(); with_backend=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --only) only="$2"; shift 2 ;;
     --variant) variant="$(appling_slug "$2")"; shift 2 ;;
+    --with-backend) with_backend=1; shift ;;
     --) shift; extra=("$@"); break ;;
     *) appling_die "unknown option: $1 (put xcodebuild options after --)" ;;
   esac
@@ -51,6 +56,55 @@ if git rev-parse --git-dir >/dev/null 2>&1; then
   git ls-files --others --exclude-standard -- . ':!.appling' > "$try/new-files.txt" 2>/dev/null
 fi
 
+backend=""
+worker_pid=""
+if [ "$with_backend" = 1 ]; then
+  root="$(appling_project_root)"
+  blog="$APPLING_DIR/backend.log"; : > "$blog"
+  # Nothing ran yet, so a backend problem doesn't count as a try.
+  backend_fail() { rm -rf "$try"; appling_die "$@"; }
+  if appling_in_stack supabase && [ -d "$root/supabase" ]; then
+    docker info >/dev/null 2>&1 || backend_fail "Docker isn't running. The local Supabase runs in Docker: open Docker Desktop (or OrbStack), then try again."
+    if ! (cd "$root" && appling_supabase status >/dev/null 2>&1); then
+      echo "appling: starting the local Supabase (the first time takes several minutes)..."
+      (cd "$root" && appling_supabase start 2>&1) | appling_redact >> "$blog"
+    fi
+    (cd "$root" && appling_supabase migration up 2>&1) | appling_redact >> "$blog"
+    senv="$(cd "$root" && appling_supabase status -o env 2>/dev/null)"
+    surl="$(printf '%s\n' "$senv" | sed -n 's/^API_URL="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' | head -n 1)"
+    skey="$(printf '%s\n' "$senv" | sed -n 's/^ANON_KEY="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' | head -n 1)"
+    [ -n "$skey" ] || skey="$(printf '%s\n' "$senv" | sed -n 's/^PUBLISHABLE_KEY="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' | head -n 1)"
+    [ -n "$surl" ] || backend_fail "the local Supabase didn't report its address; see $blog"
+    export TEST_RUNNER_APPLING_SUPABASE_URL="$surl" TEST_RUNNER_APPLING_SUPABASE_ANON_KEY="$skey"
+    backend="$backend supabase"
+    echo "appling: local Supabase at $surl"
+  fi
+  sdir="$root/${APPLING_SERVER_DIR:-server}"
+  if appling_in_stack cloudflare && [ -f "$sdir/package.json" ]; then
+    port="${APPLING_WORKER_PORT:-8787}"
+    wurl="http://127.0.0.1:$port"
+    if curl -fsS "$wurl/health" >/dev/null 2>&1; then
+      echo "appling: using the Worker already running at $wurl"
+    else
+      [ -d "$sdir/node_modules" ] || appling_npm_install "$sdir" >> "$blog" 2>&1
+      (cd "$sdir" && exec npx wrangler dev --ip 127.0.0.1 --port "$port" >> "$blog" 2>&1) &
+      worker_pid=$!
+      killtree() { for c in $(pgrep -P "$1" 2>/dev/null); do killtree "$c"; done; kill "$1" 2>/dev/null; }
+      trap 'killtree "$worker_pid"' EXIT
+      i=0
+      until curl -fsS "$wurl/health" >/dev/null 2>&1; do
+        i=$((i + 1)); [ "$i" -le 60 ] || backend_fail "the local Worker didn't answer on $wurl/health within a minute; see $blog"
+        sleep 1
+      done
+      echo "appling: local Worker at $wurl"
+    fi
+    export TEST_RUNNER_APPLING_WORKER_URL="$wurl"
+    backend="$backend cloudflare"
+  fi
+  [ -n "$backend" ] || backend_fail "--with-backend: no local backend found. Add one with /appling:stack supabase cloudflare."
+  backend="$(echo $backend)"
+fi
+
 started="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 t0=$(date +%s)
 echo "appling: try $n of $feature${variant:+ (variant $variant)}: building and testing in the Simulator..."
@@ -61,6 +115,7 @@ dur=$(( $(date +%s) - t0 ))
 grep -E 'error:|\*\* (BUILD|TEST) FAILED|Test Case .* failed|XCTAssert|failed -|Testing failed|Fatal error|Thread [0-9]+: ' "$try/build.log" \
   | grep -v '^note:' | awk '!seen[$0]++' | head -n 80 > "$try/errors.txt"
 
+[ -n "$backend" ] && cp "$blog" "$try/backend.log" 2>/dev/null
 if xcrun xcresulttool get test-results summary --path "$try/Result.xcresult" --compact > "$try/test-summary.json" 2>/dev/null; then :; else rm -f "$try/test-summary.json"; fi
 xcrun xcresulttool export attachments --path "$try/Result.xcresult" --output-path "$try/attachments" >/dev/null 2>&1 || rm -rf "$try/attachments"
 
@@ -74,6 +129,8 @@ cat > "$try/result.json" <<JSON
 {
   "feature": "$(appling_json_escape "$feature")",
   "try": $n,
+  "kind": "ios",
+  "backend": "$(appling_json_escape "$backend")",
   "variant": "$(appling_json_escape "$variant")",
   "passed": $passed,
   "exit_code": $code,
@@ -87,7 +144,7 @@ cat > "$try/result.json" <<JSON
 }
 JSON
 [ -f "$try/notes.md" ] || printf '# Try %s: %s\n\nWhat I changed and why (fill in):\n\n' "$n" "$feature" > "$try/notes.md"
-printf '%s\t%s\t%s\t%ss\n' "$(basename "$try")" "${variant:-main}" "$([ "$passed" = true ] && echo PASSED || echo FAILED)" "$dur" >> "$tdir/history.tsv"
+printf '%s\t%s\t%s\t%ss\tios\n' "$(basename "$try")" "${variant:-main}" "$([ "$passed" = true ] && echo PASSED || echo FAILED)" "$dur" >> "$tdir/history.tsv"
 
 if [ "$passed" = true ]; then
   echo "appling: try $n PASSED in ${dur}s${tests_run:+ ($tests_run tests)}."

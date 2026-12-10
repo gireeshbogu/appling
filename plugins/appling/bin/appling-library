@@ -21,8 +21,12 @@ for d in "$APPLING_LIB"/*/; do
   if [ -n "$pattern" ] && ! grep -qiE "$pattern" "$card"; then continue; fi
   shown=$((shown + 1))
   name="$(appling_card_field "$card" name)"; [ -n "$name" ] || name="$(basename "$d")"
-  printf '/%s  v%s  [%s]  apps: %s\n    %s\n' "$name" "$(appling_card_field "$card" version)" \
-    "$(appling_card_field "$card" status)" "$(appling_card_field "$card" apps)" "$(appling_card_field "$card" description)"
+  kind="$(appling_card_field "$card" kind)"; stack="$(appling_card_field "$card" stack)"
+  st="$(appling_card_field "$card" status)"
+  case ", ${stack:-ios}, " in *", ios, "*) ;; *) st="$(appling_card_field "$card" backend)" ;; esac
+  printf '/%s  v%s  [%s]%s%s  apps: %s\n    %s\n' "$name" "$(appling_card_field "$card" version)" \
+    "$st" "$([ "$kind" = setup ] && echo '  setup')" "${stack:+  uses: $stack}" \
+    "$(appling_card_field "$card" apps)" "$(appling_card_field "$card" description)"
 done
 if [ "$count" -eq 0 ]; then echo "The library at $APPLING_LIB is empty. Build a feature with /appling:feature, then save it with /appling:save."
 elif [ "$shown" -eq 0 ]; then echo "No skills match: $*  ($count skills in the library)"

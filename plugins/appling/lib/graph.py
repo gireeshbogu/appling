@@ -84,6 +84,9 @@ def load_skills(lib):
             "version": fm.get("version", "1"),
             "older": versions,
             "status": fm.get("status", "simulator-tested"),
+            "kind": fm.get("kind", "feature"),
+            "stack": [x.strip() for x in fm.get("stack", "ios").split(",") if x.strip()],
+            "backend": fm.get("backend", "none"),
             "area": fm.get("area", ""),
             "apps": apps,
             "updated": fm.get("updated", ""),
@@ -180,7 +183,8 @@ def main():
     tries = sum(len(s["tries"]) for s in skills)
     passed = sum(sum(1 for t in s["tries"] if t) for s in skills)
     shared = sorted((s for s in skills if len(s["apps"]) > 1), key=lambda s: -len(s["apps"]))
-    sim_only = [s["name"] for s in skills if s["status"] != "device-tested"]
+    sim_only = [s["name"] for s in skills if "ios" in s["stack"] and s["status"] != "device-tested"]
+    local_only = [s["name"] for s in skills if s["backend"] == "local-tested"]
     print("appling: graph written to %s" % args.out)
     print("appling: %d skills, %d apps, %d tries (%d passed), %d not saved yet"
           % (len(skills), len(apps), tries, passed, len(pending)))
@@ -189,6 +193,8 @@ def main():
     if sim_only:
         print("appling: still need a real-iPhone check: " + ", ".join("/" + n for n in sim_only[:8])
               + (" and %d more" % (len(sim_only) - 8) if len(sim_only) > 8 else ""))
+    if local_only:
+        print("appling: backend still to check online: " + ", ".join("/" + n for n in local_only[:8]))
     if candidates:
         print("appling: %d found in your apps but not proven yet: %s" % (len(candidates), ", ".join("/" + c["skill"] for c in candidates[:8])))
     for p in pending:

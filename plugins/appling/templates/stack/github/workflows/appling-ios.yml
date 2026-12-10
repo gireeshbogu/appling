@@ -1,0 +1,32 @@
+# Runs the iPhone app's tests in a Simulator on GitHub's Mac machines.
+# Mac machines use up GitHub's free minutes much faster, so this runs only when you start it:
+# GitHub > Actions > iPhone tests > Run workflow. Made by Appling (/appling:stack).
+name: iPhone tests
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick the newest iPhone Simulator
+        id: sim
+        run: |
+          name=$(xcrun simctl list devices available -j | python3 -c '
+          import json, re, sys
+          best = None
+          for runtime, devs in json.load(sys.stdin)["devices"].items():
+              m = re.search(r"iOS-(\d+)-(\d+)", runtime)
+              if not m: continue
+              for d in devs:
+                  mm = re.fullmatch(r"iPhone (\d+)( Pro| Pro Max| Plus| Air|e)?", d["name"])
+                  if mm:
+                      key = ((int(m.group(1)), int(m.group(2))), int(mm.group(1)), mm.group(2) is None)
+                      if best is None or key > best[0]: best = (key, d["name"])
+          print(best[1] if best else "iPhone 16")')
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+      - name: Test
+        run: >
+          xcodebuild test __XCODE_CONTAINER__ -scheme "__SCHEME__"
+          -destination "platform=iOS Simulator,name=${{ steps.sim.outputs.name }}"
+          -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO

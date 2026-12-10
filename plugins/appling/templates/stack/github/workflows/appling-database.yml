@@ -1,0 +1,19 @@
+# Starts a fresh local Supabase, applies every migration from scratch and runs the
+# database tests (supabase/tests). Made by Appling (/appling:stack).
+name: Database tests
+on:
+  push:
+    paths: ["supabase/**", ".github/workflows/appling-database.yml"]
+  pull_request:
+    paths: ["supabase/**"]
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: supabase start
+      - run: supabase test db

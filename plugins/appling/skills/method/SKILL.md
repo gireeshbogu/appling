@@ -15,7 +15,7 @@ The loop has three steps, each with its own command:
 | 2. Save what works | `/appling:save <feature> [skill-name]` | Turn a feature whose latest try passed into a skill card with its code, test, proof and lessons |
 | 3. Explore | `/appling:evolve <feature>` and `/appling:practice` | Try other versions of a feature and keep the best; pick what to learn next |
 
-`/appling:setup` prepares a project, `/appling:import` starts from an app you already have, `/appling:library` lists the skills, and `/appling:graph` draws what has been learned.
+`/appling:setup` prepares a project, `/appling:import` starts from an app you already have, `/appling:stack` adds the backend and accounts (Supabase, a Cloudflare Worker, GitHub, the Apple Developer account), `/appling:deploy` puts the tested backend online, `/appling:library` lists the skills, and `/appling:graph` draws what has been learned.
 
 ## Rules that always apply
 
@@ -24,6 +24,9 @@ The loop has three steps, each with its own command:
 - **Every try is recorded.** Run tests with `appling-try <feature>`, never with bare `xcodebuild test`, so the try is saved in `.appling/traces/<feature>/`. After each try, write what you changed and why in that try's `notes.md`.
 - **Look as well as test.** Save screens with `appling-shot <feature> <label>` (add `--launch` to open the app first) and read them. The xcodebuild MCP tools (server `plugin:appling:xcodebuild`) are optional extras for tapping through the app.
 - **Only tested work becomes a skill.** `appling-promote` refuses features whose latest try failed or ran no tests. Don't work around it.
+- **Backends are tested locally first.** Database changes are migrations with pgTAP tests (row level security on every table, and a test that people only see their own rows). Server routes have tests that run in the Workers runtime. Record them with `appling-check <feature> db|server`, and run UI tests against the local backend with `appling-try <feature> --with-backend`.
+- **Nothing goes online without a yes.** Creating repos or projects, `supabase db push`, `wrangler deploy`, Apple account changes and anything that costs money: say what it changes, ask, then do it. Prefer a command or file, then a connector, then the browser.
+- **Keys stay out.** The user types passwords, secret keys and codes themselves. Secrets live in `.dev.vars` locally and in the provider's secret store online, never in code, git, a trace or a skill; `appling-promote --finish` refuses a skill that holds one.
 - **Be honest about the Simulator.** Mark skills `simulator-tested` unless the user confirms a real-iPhone check. The Simulator has no real camera, Back Tap or health sensors, and system sheets (Apple Pay, Face ID, permission alerts) usually have to be stubbed in UI tests.
 
 ## Helper commands (on PATH while the plugin is on)
@@ -31,12 +34,15 @@ The loop has three steps, each with its own command:
 | Command | Use |
 |---|---|
 | `appling-doctor` | Check Xcode, Simulator, Node and the project config |
-| `appling-try <feature> [--only Target/Class] [--variant v2] [-- xcodebuild args]` | One recorded try: build, test, save the trace, print the result |
+| `appling-try <feature> [--only Target/Class] [--variant v2] [--with-backend] [-- xcodebuild args]` | One recorded try: build, test, save the trace, print the result; `--with-backend` starts the local Supabase and Worker first |
+| `appling-check <feature> server\|db\|signing\|all [--reset]` | One recorded backend try: Worker tests, database tests, or a signed build for a real iPhone |
+| `appling-stack supabase\|cloudflare\|github\|apple` | Add backend parts to the project as files (asks first) |
 | `appling-shot <feature> [label] [--launch]` | Save a Simulator screenshot into the latest try; `--launch` opens the app first |
 | `appling-new <Name>` | Create a new app with a UI test target, ready for Appling |
 | `appling-log <feature> [minutes]` | Save the app's recent log and new crash reports into the latest try |
 | `appling-library [words] / --show <skill> / --path <skill>` | Search and read the skill library |
 | `appling-promote <feature> <skill> [--app "Name"]` | Start a skill from a passing feature (step 2) |
+| `appling-promote --finish <skill>` | Finish a skill: refuses if it holds a key or password |
 | `appling-allow` | Let Claude Code run Appling's commands in this project without asking each time (writes `.claude/settings.local.json`) |
 | `appling-import [--history] [--chats-export file]` | Find candidate skills in an existing app and its past sessions (never saves skills itself) |
 | `appling-graph [--no-open]` | Write and open `~/.appling/graph.html`, a graph of everything learned |

@@ -1,0 +1,11 @@
+// The server for __NAME__, a Cloudflare Worker. Made by Appling (/appling:stack).
+// Local: npm run dev (http://127.0.0.1:8787). Tests: npm test. Deploy: npm run deploy (asks first in Appling).
+{
+  "name": "__SLUG__-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  "vars": { "APP_NAME": "__NAME__" }
+  // Secrets (API keys) never go in this file. Locally they go in .dev.vars (not in git);
+  // for the deployed Worker run: npx wrangler secret put NAME
+}

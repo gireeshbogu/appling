@@ -1,0 +1,175 @@
+#!/usr/bin/env bash
+# appling-check: run one recorded try of a feature's backend checks, like appling-try does for the app.
+#
+#   appling-check <feature> <check...> [--variant name] [--reset]
+#
+# Checks:
+#   server   the Cloudflare Worker's tests (npm test in server/)
+#   db       the Supabase database tests (supabase test db), after applying new migrations
+#            to the local database; --reset rebuilds the local database from scratch instead
+#   signing  a signed build for a real iPhone: proves the Apple Developer team, App ID and
+#            profiles are set up (Xcode may create missing App IDs and profiles in your account)
+#   all      server and db, whichever this project has
+#
+# Saves the try in .appling/traces/<feature>/try-NNN/ with the logs (keys hidden), the code
+# diff and result.json. A check passes only if its tests ran and none failed.
+. "$(cd "$(dirname "$0")/.." && pwd)/lib/common.sh"
+
+if [ $# -lt 2 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+  sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
+  exit 2
+fi
+feature="$(appling_slug "$1")"; shift
+[ -n "$feature" ] || appling_die "give a feature name, for example: appling-check saved-entries db"
+checks=""; variant=""; reset=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    server|db|signing) checks="$checks $1"; shift ;;
+    all) checks="$checks all"; shift ;;
+    --variant) variant="$(appling_slug "$2")"; shift 2 ;;
+    --reset) reset=1; shift ;;
+    *) appling_die "unknown check or option: $1 (checks: server, db, signing, all)" ;;
+  esac
+done
+
+appling_load_config
+root="$(appling_project_root)"
+server_dir="$root/${APPLING_SERVER_DIR:-server}"
+case "$checks" in *all*)
+  checks="$(echo "$checks" | sed 's/all//g')"
+  [ -f "$server_dir/package.json" ] && checks="$checks server"
+  [ -d "$root/supabase" ] && checks="$checks db"
+  ;;
+esac
+# Each check once, in the order given.
+uniq_checks=""
+for c in $checks; do case " $uniq_checks " in *" $c "*) ;; *) uniq_checks="$uniq_checks $c" ;; esac; done
+checks="$(echo $uniq_checks)"
+[ -n "$checks" ] || appling_die "nothing to check: this project has no server/ or supabase/ folder yet. Add them with /appling:stack."
+
+tdir="$APPLING_DIR/traces/$feature"
+mkdir -p "$tdir"
+n=$(ls -d "$tdir"/try-* 2>/dev/null | wc -l | tr -d ' ')
+n=$((n + 1))
+try="$tdir/$(printf 'try-%03d' "$n")"
+mkdir -p "$try/screens"
+echo "appling-check $feature $checks$([ "$reset" = 1 ] && echo ' --reset')" > "$try/command.txt"
+
+head=""
+if git -C "$root" rev-parse --git-dir >/dev/null 2>&1; then
+  head="$(git -C "$root" rev-parse --short HEAD 2>/dev/null)"
+  git -C "$root" diff HEAD > "$try/code.diff" 2>/dev/null
+  (cd "$root" && git ls-files --others --exclude-standard -- . ':!.appling') > "$try/new-files.txt" 2>/dev/null
+fi
+
+started="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+t0=$(date +%s)
+echo "appling: try $n of $feature${variant:+ (variant $variant)}: running $checks..."
+
+total=0; all_ok=true; summary=""
+note() { echo "$*" | tee -a "$log"; }
+
+for c in $checks; do
+  log="$try/check-$c.log"; : > "$log"
+  ran=0; failed=0; ok=false
+  case "$c" in
+    server)
+      if [ ! -f "$server_dir/package.json" ]; then
+        note "No server at $server_dir. Add one with /appling:stack cloudflare."
+      else
+        if [ ! -d "$server_dir/node_modules" ]; then
+          note "Installing the server's packages (first time only)..."
+          appling_npm_install "$server_dir" 2>&1 | appling_redact >> "$log"
+        fi
+        (cd "$server_dir" && CI=1 npm test 2>&1) | sed 's/\x1b\[[0-9;]*m//g' | appling_redact >> "$log"
+        line="$(grep -E '^ *Tests +[0-9]' "$log" | tail -n 1)"
+        ran="$(echo "$line" | sed -nE 's/.*\(([0-9]+)\).*/\1/p')"
+        failed="$(echo "$line" | sed -nE 's/.* ([0-9]+) failed.*/\1/p')"
+        ran="${ran:-0}"; failed="${failed:-0}"
+        [ "$ran" -gt 0 ] && [ "$failed" -eq 0 ] && ! grep -qE '^ *Test Files .*failed' "$log" && ok=true
+      fi
+      ;;
+    db)
+      if [ ! -d "$root/supabase" ]; then
+        note "No supabase/ folder. Add one with /appling:stack supabase."
+      elif ! docker info >/dev/null 2>&1; then
+        note "Docker isn't running. The local Supabase runs in Docker: open Docker Desktop (or OrbStack), wait for it to start, then try again."
+      else
+        if ! (cd "$root" && appling_supabase status >/dev/null 2>&1); then
+          note "Starting the local Supabase. The first time downloads it (a few GB) and takes several minutes..."
+          (cd "$root" && appling_supabase start 2>&1) | appling_redact >> "$log"
+        fi
+        if [ "$reset" = 1 ]; then
+          note "Rebuilding the local database from scratch (its data is deleted)..."
+          (cd "$root" && appling_supabase db reset 2>&1) | appling_redact >> "$log"
+        else
+          (cd "$root" && appling_supabase migration up 2>&1) | appling_redact >> "$log"
+        fi
+        (cd "$root" && appling_supabase test db 2>&1) | appling_redact >> "$log"
+        ran="$(sed -nE 's/.*Files=[0-9]+, Tests=([0-9]+).*/\1/p' "$log" | tail -n 1)"
+        ran="${ran:-0}"
+        failed="$(grep -cE '^not ok' "$log")"
+        [ "$ran" -gt 0 ] && grep -q 'Result: PASS' "$log" && ok=true
+      fi
+      ;;
+    signing)
+      container=()
+      if [ -n "${APPLING_WORKSPACE:-}" ]; then container=(-workspace "$root/$APPLING_WORKSPACE")
+      elif [ -n "${APPLING_PROJECT:-}" ]; then container=(-project "$root/$APPLING_PROJECT"); fi
+      dd="$APPLING_DIR/build-device"
+      note "Building ${APPLING_SCHEME:-the app} for a real iPhone with your signing team..."
+      xcodebuild build ${container[@]+"${container[@]}"} -scheme "${APPLING_SCHEME:-}" \
+        -destination 'generic/platform=iOS' -derivedDataPath "$dd" -allowProvisioningUpdates >> "$log" 2>&1
+        app="$(ls -d "$dd"/Build/Products/*-iphoneos/*.app 2>/dev/null | head -n 1)"
+      if grep -q '\*\* BUILD SUCCEEDED \*\*' "$log" && [ -n "$app" ] && codesign --verify --deep --strict "$app" >> "$log" 2>&1; then
+        team="$(codesign -dv "$app" 2>&1 | sed -n 's/^TeamIdentifier=//p')"
+        note "Signed by team ${team:-unknown}: $(basename "$app")"
+        ran=1; ok=true
+      else
+        ran=1; failed=1
+        grep -qiE 'No Account|no accounts|sign in' "$log" && note "Hint: sign in to your Apple account in Xcode > Settings > Accounts."
+        grep -qiE 'requires a development team|No signing certificate|DEVELOPMENT_TEAM' "$log" && note "Hint: pick your team in Xcode > the app target > Signing & Capabilities."
+      fi
+      ;;
+  esac
+  total=$((total + ran))
+  if [ "$ok" = true ]; then st=PASSED; else st=FAILED; all_ok=false; fi
+  summary="$summary $c:$st($ran)"
+  echo "appling:   $c: $st, $ran test(s)$([ "$failed" != 0 ] && echo ", $failed failed")"
+done
+
+dur=$(( $(date +%s) - t0 ))
+cat "$try"/check-*.log 2>/dev/null \
+  | grep -E 'FAIL|✗|×|^not ok|# +Failed|[Ee]rror:|error\[|AssertionError|Expected|Received|Hint:|isn.t running|No server|No supabase' \
+  | awk '!seen[$0]++' | head -n 80 > "$try/errors.txt"
+
+passed=false; [ "$all_ok" = true ] && [ "$total" -gt 0 ] && passed=true
+cat > "$try/result.json" <<JSON
+{
+  "feature": "$(appling_json_escape "$feature")",
+  "try": $n,
+  "kind": "check",
+  "checks": "$(appling_json_escape "$checks")",
+  "summary": "$(appling_json_escape "$(echo $summary)")",
+  "variant": "$(appling_json_escape "$variant")",
+  "passed": $passed,
+  "exit_code": $([ "$passed" = true ] && echo 0 || echo 1),
+  "tests_run": "$total",
+  "duration_s": $dur,
+  "started": "$started",
+  "git_head": "$head"
+}
+JSON
+[ -f "$try/notes.md" ] || printf '# Try %s: %s (%s)\n\nWhat I changed and why (fill in):\n\n' "$n" "$feature" "$checks" > "$try/notes.md"
+printf '%s\t%s\t%s\t%ss\tcheck\n' "$(basename "$try")" "${variant:-main}" "$([ "$passed" = true ] && echo PASSED || echo FAILED)" "$dur" >> "$tdir/history.tsv"
+
+if [ "$passed" = true ]; then
+  echo "appling: try $n PASSED in ${dur}s ($total tests)."
+else
+  echo "appling: try $n FAILED in ${dur}s. First errors:"
+  head -n 25 "$try/errors.txt" | sed 's/^/  /'
+  [ -s "$try/errors.txt" ] || for f in "$try"/check-*.log; do tail -n 15 "$f" | sed 's/^/  /'; done
+fi
+echo "appling: trace saved in $try"
+echo "appling: write what you changed and why in $try/notes.md"
+[ "$passed" = true ]

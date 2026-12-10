@@ -1,0 +1,182 @@
+#!/usr/bin/env bash
+# appling-stack: add the backend parts of an app to this project, as files you can read and test.
+#
+#   appling-stack <part...>      parts: supabase, cloudflare, github, apple, google (or "all")
+#
+#   supabase    supabase/ (supabase init) with a safety test: every table has row level security
+#   cloudflare  server/, a Cloudflare Worker with a /health route and its tests
+#   github      .github/workflows/ that run the server and database tests on every push,
+#               and the iPhone tests when you start them
+#   apple       records that this app uses your Apple Developer account (signing, App ID,
+#               capabilities); nothing is written, appling-check <feature> signing proves it
+#   google      records that the app signs people in with Google through Supabase; the Google
+#               Cloud steps (consent screen, sign-in keys) are done in /appling:stack, with the user
+#
+# Also copies Backend.swift into the app (the addresses of the local and deployed backend) and
+# writes APPLING_STACK to .appling/config.env. Nothing is created online and nothing is deployed:
+# that is done in /appling:stack and /appling:deploy, and always asks first.
+. "$(cd "$(dirname "$0")/.." && pwd)/lib/common.sh"
+
+if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+  sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'
+  exit 2
+fi
+parts=""
+for p in "$@"; do
+  p="$(printf '%s' "$p" | tr '[:upper:]' '[:lower:]' | tr -d ',')"
+  case "$p" in
+    all) parts="$parts supabase cloudflare github apple" ;;
+    supabase|cloudflare|github|apple|google) parts="$parts $p" ;;
+    gmail|gcp|gcloud|google-cloud|google-login|google-sign-in) parts="$parts google" ;;
+    workers|worker|cf) parts="$parts cloudflare" ;;
+    gh|git) parts="$parts github" ;;
+    xcode|ios|appstore|app-store|testflight) parts="$parts apple" ;;
+    "") ;;
+    *) appling_die "unknown part: $p (parts: supabase, cloudflare, github, apple, google)" ;;
+  esac
+done
+
+appling_load_config
+root="$(appling_project_root)"
+[ -f "$APPLING_DIR/config.env" ] || appling_die "no Appling settings here. Make the app first with /appling:new, or run /appling:setup in an existing app."
+name="${APPLING_APP_NAME:-$(basename "$root")}"
+slug="$(appling_kebab "$name")"
+tpl="$APPLING_PLUGIN_ROOT/templates/stack"
+
+# Copies a template folder into the project, filling in the names. Never overwrites a file.
+fill_copy() {
+  SRC="$1" DST="$2" NAME="$name" SLUG="$slug" python3 - <<'PY'
+import os
+src, dst = os.environ["SRC"], os.environ["DST"]
+sub = {"__NAME__": os.environ["NAME"], "__SLUG__": os.environ["SLUG"]}
+renames = {"gitignore": ".gitignore", "dev.vars.example": ".dev.vars.example"}
+def fill(s):
+    for k, v in sub.items():
+        s = s.replace(k, v)
+    return s
+made = 0
+for base, dirs, files in os.walk(src):
+    rel = os.path.relpath(base, src)
+    out = dst if rel == "." else os.path.join(dst, rel)
+    os.makedirs(out, exist_ok=True)
+    for f in files:
+        target = os.path.join(out, renames.get(f, f))
+        if os.path.exists(target):
+            print("  kept     " + os.path.relpath(target, os.environ.get("ROOT", dst)) + " (already there)")
+            continue
+        with open(os.path.join(base, f), encoding="utf-8") as fh:
+            text = fill(fh.read())
+        with open(target, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        made += 1
+print("  wrote    %d file(s) in %s" % (made, os.path.relpath(dst, os.environ.get("ROOT", dst)) or "."))
+PY
+}
+export ROOT="$root"
+
+echo "Adding to $name:$parts"
+did=""
+for p in $parts; do
+  case " $did " in *" $p "*) continue ;; esac
+  did="$did $p"
+  case "$p" in
+    supabase)
+      echo "Supabase (database, sign-in, storage):"
+      if [ -f "$root/supabase/config.toml" ] || [ -f "$root/supabase/config.jsonc" ] || [ -f "$root/supabase/config.json" ]; then
+        echo "  kept     supabase/ (already set up)"
+      else
+        (cd "$root" && appling_supabase init </dev/null 2>&1) | grep -E 'Finished|[Ee]rror' | sed 's/^/  /' | head -n 5
+        [ -d "$root/supabase" ] || appling_die "supabase init didn't create supabase/. Install the Supabase tool (brew install supabase/tap/supabase) and try again."
+      fi
+      mkdir -p "$root/supabase/migrations"
+      fill_copy "$tpl/supabase/supabase" "$root/supabase"
+      ;;
+    cloudflare)
+      echo "Cloudflare Worker (the app's own server):"
+      sdir="$root/${APPLING_SERVER_DIR:-server}"
+      fill_copy "$tpl/cloudflare/server" "$sdir"
+      ;;
+    github)
+      echo "GitHub (automatic checks):"
+      mkdir -p "$root/.github/workflows"
+      ;;
+    apple)
+      echo "Apple Developer account (signing, App ID, capabilities):"
+      team=""
+      if command -v xcodebuild >/dev/null 2>&1 && [ -n "${APPLING_SCHEME:-}" ]; then
+        c=(); if [ -n "${APPLING_WORKSPACE:-}" ]; then c=(-workspace "$root/$APPLING_WORKSPACE"); elif [ -n "${APPLING_PROJECT:-}" ]; then c=(-project "$root/$APPLING_PROJECT"); fi
+        team="$(xcodebuild -showBuildSettings ${c[@]+"${c[@]}"} -scheme "$APPLING_SCHEME" 2>/dev/null | sed -n 's/^ *DEVELOPMENT_TEAM = //p' | head -n 1)"
+      fi
+      if [ -n "$team" ]; then echo "  team     $team"
+      else echo "  team     none yet: pick one in Xcode > the app target > Signing & Capabilities"; fi
+      echo "  proof    appling-check <feature> signing (a signed build for a real iPhone)"
+      ;;
+    google)
+      echo "Google (Sign in with Google, through Supabase):"
+      case " ${APPLING_STACK:-}$parts " in *" supabase "*) ;; *) echo "  note     Sign in with Google here goes through Supabase: add supabase too" ;; esac
+      if command -v gcloud >/dev/null 2>&1; then echo "  ok       gcloud tool found"
+      else echo "  note     gcloud tool not installed (optional): brew install --cask google-cloud-sdk"; fi
+      echo "  next     /appling:stack walks through the Google Cloud steps with you"
+      ;;
+  esac
+done
+
+# GitHub workflows for whatever the project has now (also when GitHub was added earlier).
+stack_now=" ${APPLING_STACK:-}$did "
+case "$stack_now" in *" github "*)
+  wdir="$root/.github/workflows"; mkdir -p "$wdir"
+  container=""
+  if [ -n "${APPLING_WORKSPACE:-}" ]; then container="-workspace \"$APPLING_WORKSPACE\""
+  elif [ -n "${APPLING_PROJECT:-}" ]; then container="-project \"$APPLING_PROJECT\""; fi
+  for w in server database ios; do
+    case "$w" in
+      server) [ -f "$root/${APPLING_SERVER_DIR:-server}/package.json" ] || continue ;;
+      database) [ -d "$root/supabase" ] || continue ;;
+      ios) [ -n "${APPLING_SCHEME:-}" ] || continue ;;
+    esac
+    f="$wdir/appling-$w.yml"
+    if [ -f "$f" ]; then echo "  kept     .github/workflows/appling-$w.yml (already there)"; continue; fi
+    sed -e "s|__XCODE_CONTAINER__|$container|" -e "s|__SCHEME__|${APPLING_SCHEME:-}|" "$tpl/github/workflows/appling-$w.yml" > "$f"
+    echo "  wrote    .github/workflows/appling-$w.yml"
+  done
+  ;;
+esac
+
+# The app's side: Backend.swift, when there is a backend to talk to.
+case "$stack_now" in *" supabase "*|*" cloudflare "*)
+  appdir="$root/${APPLING_APP_NAME:-$name}"
+  if [ -d "$appdir" ]; then
+    if ls "$appdir"/Backend.swift >/dev/null 2>&1 || grep -rqs "enum Backend" "$appdir" --include='*.swift'; then
+      echo "App: kept Backend.swift (already there)"
+    else
+      sed -e "s/__NAME__/$name/g" -e "s/__SLUG__/$slug/g" "$tpl/ios/Backend.swift" > "$appdir/Backend.swift"
+      if grep -qs PBXFileSystemSynchronizedRootGroup "$root"/*.xcodeproj/project.pbxproj; then
+        echo "App: wrote $(basename "$appdir")/Backend.swift (Xcode picks it up by itself)"
+      else
+        echo "App: wrote $(basename "$appdir")/Backend.swift. Add it to the app target in Xcode: drag it into the project navigator."
+      fi
+    fi
+  else
+    echo "App: no app folder at $appdir; copy $tpl/ios/Backend.swift into the app's code yourself."
+  fi
+  ;;
+esac
+
+# Remember the stack.
+new_stack="$(printf '%s\n' ${APPLING_STACK:-} $did | awk 'NF && !seen[$0]++' | tr '\n' ' ' | sed 's/ $//')"
+cfg="$APPLING_DIR/config.env"
+if grep -q '^APPLING_STACK=' "$cfg"; then
+  sed -i.bak "s/^APPLING_STACK=.*/APPLING_STACK=\"$new_stack\"/" "$cfg" && rm -f "$cfg.bak"
+else
+  printf 'APPLING_STACK="%s"\n' "$new_stack" >> "$cfg"
+fi
+grep -q '^APPLING_SERVER_DIR=' "$cfg" || case " $new_stack " in *" cloudflare "*) printf 'APPLING_SERVER_DIR="server"\n' >> "$cfg" ;; esac
+
+# Keep local-only files out of git.
+gi="$root/.gitignore"
+for line in ".appling/build-device/" ".appling/backend.log"; do
+  grep -qxF "$line" "$gi" 2>/dev/null || printf '%s\n' "$line" >> "$gi"
+done
+
+echo "Stack: $new_stack (saved in .appling/config.env)"
+echo "Next: prove it locally with appling-check stack-setup all$(case " $new_stack " in *" apple "*) echo ' (and appling-check stack-setup signing)';; esac)"

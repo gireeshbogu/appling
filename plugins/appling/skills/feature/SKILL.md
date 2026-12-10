@@ -1,6 +1,6 @@
 ---
 name: feature
-description: Appling step 1 - build one app feature in the iPhone Simulator, reusing library skills, with a test, recording every try until the test passes.
+description: Appling step 1 - build one app feature in the iPhone Simulator, reusing library skills, with a test, recording every try until the test passes. Full-stack features also get database and server tests against local copies of the backend.
 argument-hint: <what the feature should do>
 disable-model-invocation: true
 ---
@@ -42,11 +42,29 @@ If nothing fits, say so; this feature may become a new skill.
 - **System UI that a UI test can't reliably drive**: the Apple Pay sheet, Face ID prompts, camera and real sensors. Put each behind a small protocol and use a fake when the app is launched with a launch argument such as `-appling-uitest`. The test then checks the app's own behaviour around the system UI. Record in the spec that a real-iPhone check is still needed.
 - **Permission alerts**: handle them with `addUIInterruptionMonitor`, or pre-grant with `xcrun simctl privacy booted grant <service> <bundle id>` before the try.
 
+## 4b. Backend parts (full-stack features)
+
+Skip this if the feature has no backend part, or `APPLING_STACK` in `.appling/config.env` has no `supabase` or `cloudflare`. If the feature needs a backend the project doesn't have yet, suggest `/appling:stack` first.
+
+Split the acceptance checks into **app checks** (UI test) and **backend checks** (database and server tests), and build the backend first, because the app depends on it.
+
+- **Database (Supabase).** Each change is a new file in `supabase/migrations/` named `<YYYYMMDDHHMMSS>_<what>.sql`; never edit a migration that's already online. Every new table gets row level security and policies in the same migration. Write a pgTAP test in `supabase/tests/database/<feature>.test.sql` that proves who can see and change what: at least that a second person can't read or change the first person's rows, and that someone who isn't signed in sees nothing. Start from the worked example in `${CLAUDE_PLUGIN_ROOT}/templates/stack/supabase/examples/` (`owned_rows.sql` and `owned_rows.test.sql`).
+- **Server (Cloudflare Worker).** Add the route to `server/src/index.ts` and a test to `server/test/`. Secret keys are read from `env` and never written in code: locally they go in `server/.dev.vars` (not in git). Routes that act for a person check their Supabase access token. Test the error cases too (no token, wrong input).
+- **The app.** Talk to the backend through `Backend.swift` (`Backend.supabaseURL`, `Backend.server(...)`). In the UI test, hand Appling's settings to the app and skip cleanly when there's no local backend (for example on GitHub's machines):
+  ```swift
+  try XCTSkipIf(ProcessInfo.processInfo.environment["APPLING_SUPABASE_URL"] == nil && ProcessInfo.processInfo.environment["APPLING_WORKER_URL"] == nil, "needs the local backend: run with appling-try --with-backend")
+  app.launchEnvironment.merge(ProcessInfo.processInfo.environment.filter { $0.key.hasPrefix("APPLING_") }) { _, new in new }
+  ```
+  Make each test's data unique (for example a fresh email per run), so tests don't depend on each other or on old rows.
+
+Everything here runs against local copies on this Mac. Never deploy during `/appling:feature`; that's `/appling:deploy`, which asks.
+
 ## 5. The try loop
 
 Repeat until the feature's test passes, for **at most 5 tries**:
 
 1. Run `appling-try <slug> --only <UITestTarget>/<TestClass>`. It builds, runs the test, saves the trace in `.appling/traces/<slug>/try-NNN/` and prints the first errors.
+   For a full-stack feature, first get the backend passing with `appling-check <slug> db` and/or `appling-check <slug> server` (same trace folder, up to 5 tries), then run the UI test with `appling-try <slug> --only <UITestTarget>/<TestClass> --with-backend`, which starts the local backend and hands its addresses to the test. To save the feature, the latest try of each kind must pass.
 2. If it failed, find out why before changing anything:
    - read `errors.txt`, and `build.log` around the first error
    - look at screenshots the test attached in the try's `attachments/` folder
@@ -68,4 +86,5 @@ Tell the user, briefly:
 - how many tries it took and the main problem solved, from the notes
 - which library skills were reused
 - any real-iPhone check still needed
+- for a full-stack feature: the migrations and routes added, and that nothing is online until `/appling:deploy`
 - the next step: `/appling:save <slug> <skill-name>` to keep it as a skill, or `/appling:evolve <slug>` to try better versions

@@ -1,10 +1,66 @@
 #!/usr/bin/env bash
 # appling-promote: turn a feature whose latest try passed into a skill folder in the library.
 # Refuses when the latest try failed or ran no tests: only tested work becomes a skill.
+# A full-stack feature has two kinds of tries, app tests (appling-try) and backend checks
+# (appling-check): the latest try of each kind must have passed.
 #
 #   appling-promote <feature> <skill-name> [--app "App name"]
+#   appling-promote --finish <skill-name>    after the skill folder is filled: refuse if it holds a
+#                                            secret key or password, otherwise mark it finished
 . "$(cd "$(dirname "$0")/.." && pwd)/lib/common.sh"
-[ $# -ge 2 ] || { sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+
+if [ "${1:-}" = "--finish" ]; then
+  skill="$(appling_skill_name "${2:-}")"
+  dest="$APPLING_LIB/$skill"
+  [ -n "$skill" ] && [ -d "$dest" ] || appling_die "no skill folder named ${2:-} in $APPLING_LIB"
+  python3 - "$dest" <<'PY2' || exit 1
+import os, re, sys
+root = sys.argv[1]
+patterns = [
+    (r"eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}", "a token or Supabase key (JWT)"),
+    (r"sb_(secret|publishable)_[A-Za-z0-9_-]{8,}", "a Supabase key"),
+    (r"\b(sk|rk)_(live|test)_[A-Za-z0-9]{8,}", "a Stripe key"),
+    (r"\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}", "a GitHub token"),
+    (r"\bAKIA[0-9A-Z]{16}\b", "an AWS access key"),
+    (r"\bAIza[0-9A-Za-z_-]{35}\b", "a Google API key"),
+    (r"\bxox[abprs]-[A-Za-z0-9-]{10,}", "a Slack token"),
+    (r"-----BEGIN ([A-Z ]+ )?PRIVATE KEY-----", "a private key (for example an Apple .p8 key)"),
+    (r"postgres(ql)?://[^:/@\s]+:(?!postgres@)[^@\s]+@", "a database password"),
+    (r"(?i)\b(api[_-]?key|secret|password|token)\b\s*[=:]\s*[\"']?(?!YOUR|<|\$|env\(|process\.env|\{)[A-Za-z0-9_\-+/=]{20,}", "a key or password written into the code"),
+]
+bad_names = re.compile(r"(^\.env(\..*)?$|^\.dev\.vars$|\.p8$|\.p12$|\.mobileprovision$|\.pem$|\.key$|^GoogleService-Info\.plist$)")
+found = []
+for base, dirs, files in os.walk(root):
+    dirs[:] = [d for d in dirs if d not in ("versions", "node_modules", ".wrangler", "screens")]
+    for f in files:
+        path = os.path.join(base, f)
+        rel = os.path.relpath(path, root)
+        if bad_names.search(f) and not f.endswith(".example"):
+            found.append((rel, 0, "a file that usually holds secrets"))
+            continue
+        if f.lower().endswith((".png", ".jpg", ".jpeg", ".heic", ".xcresult", ".zip")):
+            continue
+        try:
+            with open(path, encoding="utf-8") as fh:
+                for i, line in enumerate(fh, 1):
+                    for pat, what in patterns:
+                        if re.search(pat, line):
+                            found.append((rel, i, what))
+        except (UnicodeDecodeError, OSError):
+            continue
+if found:
+    print("appling: not finished: the skill holds what looks like a secret. Replace each with a placeholder")
+    print("appling: such as YOUR-API-KEY, or read it from the environment, then run this again:")
+    for rel, i, what in found[:30]:
+        print("  %s%s: %s" % (rel, (":%d" % i) if i else "", what))
+    sys.exit(1)
+PY2
+  rm -f "$dest/.pending"
+  echo "appling: $skill is finished: no secrets found, and it's in the library for every app."
+  exit 0
+fi
+
+[ $# -ge 2 ] || { sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 feature="$(appling_slug "$1")"; skill="$(appling_skill_name "$2")"; shift 2
 app=""
 while [ $# -gt 0 ]; do case "$1" in --app) app="$2"; shift 2 ;; *) appling_die "unknown option: $1" ;; esac; done
@@ -17,11 +73,23 @@ try="$(appling_latest_try "$feature")"
 [ -n "$try" ] || appling_die "no tries for $feature. Build it first with /appling:feature."
 grep -q '"passed": true' "$try/result.json" 2>/dev/null \
   || appling_die "the latest try ($(basename "$try")) did not pass. Only features that pass their tests become skills."
-if [ -f "$try/test-summary.json" ] && command -v python3 >/dev/null 2>&1; then
-  ran="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get("passedTests", d.get("totalTestCount", "")))' "$try/test-summary.json" 2>/dev/null)"
-  [ "$ran" = "0" ] && appling_die "the latest try passed but no tests ran. Add a test for the feature first."
-else
-  echo "appling: warning: no test summary found for $(basename "$try"); check the build log shows the feature's test ran." >&2
+ios_try="$(appling_latest_try_of "$feature" ios)"
+check_try="$(appling_latest_try_of "$feature" check)"
+if [ -n "$ios_try" ]; then
+  grep -q '"passed": true' "$ios_try/result.json" 2>/dev/null \
+    || appling_die "the latest app test try ($(basename "$ios_try")) did not pass. Run appling-try again until it does."
+  if [ -f "$ios_try/test-summary.json" ] && command -v python3 >/dev/null 2>&1; then
+    ran="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get("passedTests", d.get("totalTestCount", "")))' "$ios_try/test-summary.json" 2>/dev/null)"
+    [ "$ran" = "0" ] && appling_die "the latest app try passed but no tests ran. Add a test for the feature first."
+  else
+    echo "appling: warning: no test summary found for $(basename "$ios_try"); check the build log shows the feature's test ran." >&2
+  fi
+fi
+if [ -n "$check_try" ]; then
+  grep -q '"passed": true' "$check_try/result.json" 2>/dev/null \
+    || appling_die "the latest backend check ($(basename "$check_try")) did not pass. Run appling-check again until it does."
+  cran="$(sed -n 's/.*"tests_run": *"\{0,1\}\([0-9]*\)"\{0,1\}.*/\1/p' "$check_try/result.json" | head -n 1)"
+  [ "${cran:-0}" -gt 0 ] 2>/dev/null || appling_die "the latest backend check passed but no tests ran. Add a test first."
 fi
 
 dest="$APPLING_LIB/$skill"
@@ -38,9 +106,16 @@ if [ -f "$dest/SKILL.md" ]; then
 fi
 mkdir -p "$dest/code" "$dest/tests" "$dest/proof/screens"
 
+src_try="${ios_try:-$try}"
 for f in result.json test-summary.json command.txt code.diff new-files.txt notes.md; do
-  [ -f "$try/$f" ] && cp "$try/$f" "$dest/proof/"
+  [ -f "$src_try/$f" ] && cp "$src_try/$f" "$dest/proof/"
 done
+if [ -n "$check_try" ]; then
+  mkdir -p "$dest/proof/checks"
+  cp "$check_try/result.json" "$dest/proof/checks/result.json"
+  for f in "$check_try"/check-*.log; do [ -f "$f" ] && tail -n 200 "$f" | appling_redact > "$dest/proof/checks/$(basename "$f")"; done
+  [ -n "$ios_try" ] || { for f in command.txt code.diff new-files.txt notes.md; do [ -f "$check_try/$f" ] && cp "$check_try/$f" "$dest/proof/"; done; }
+fi
 k=0
 for img in "$try"/screens/*.png "$try"/attachments/*.png; do
   [ -f "$img" ] || continue; k=$((k + 1)); [ "$k" -le 12 ] || break
@@ -62,6 +137,8 @@ total=0; failed=0
   done
 } > "$dest/proof/tries.md"
 
+ios_line="none"; [ -n "$ios_try" ] && ios_line="$(basename "$ios_try") in ${APPLING_DESTINATION:-platform=iOS Simulator,name=iPhone 16}"
+check_line="none"; [ -n "$check_try" ] && check_line="$(basename "$check_try") ($(sed -n 's/.*"summary": *"\([^"]*\)".*/\1/p' "$check_try/result.json"))"
 cat > "$dest/proof/README.md" <<MD
 Proof for skill $skill, version $version
 
@@ -69,7 +146,9 @@ Proof for skill $skill, version $version
 - App: ${app:-unknown}
 - Tries: $total ($failed failed, then passed)
 - Passing try: $(basename "$try") on $(date -u +%Y-%m-%d)
-- Simulator: ${APPLING_DESTINATION:-platform=iOS Simulator,name=iPhone 16}
+- App tests: $ios_line
+- Backend checks: $check_line
+- Stack: ${APPLING_STACK:-ios only}
 - Trace in the app project: $try
 MD
 cat > "$dest/.pending" <<TXT
@@ -81,4 +160,4 @@ TXT
 echo "appling: promoted $feature to skill $skill, version $version"
 echo "appling: folder: $dest"
 echo "appling: tries: $total, failed: $failed. Lessons to distil are in $dest/proof/tries.md"
-echo "appling: next: copy the generalised code into $dest/code, the test into $dest/tests, and write $dest/SKILL.md from ${APPLING_PLUGIN_ROOT}/templates/skill-card.md"
+echo "appling: next: copy the generalised code into $dest/code (and server/, supabase/ for backend parts), the tests into $dest/tests, write $dest/SKILL.md from ${APPLING_PLUGIN_ROOT}/templates/skill-card.md, then run: appling-promote --finish $skill"

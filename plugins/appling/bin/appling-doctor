@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # appling-doctor: check that this Mac and this project are ready for Appling.
+#   appling-doctor [--stack]   --stack also checks Docker, the Supabase tool, Node, gh and signing
 . "$(cd "$(dirname "$0")/.." && pwd)/lib/common.sh"
 ok() { printf '  ok       %s\n' "$*"; }
 miss() { printf '  MISSING  %s\n' "$*"; problems=$((problems + 1)); }
@@ -21,5 +22,43 @@ if [ -f "$APPLING_DIR/config.env" ]; then
 else
   echo "  note     no project config yet. In an Xcode project folder, run /appling:setup"
 fi
+
+# Backend parts: always with --stack, otherwise for the parts this project uses.
+if [ "${1:-}" = "--stack" ] || [ -n "${APPLING_STACK:-}" ]; then
+  echo "Backend and accounts${APPLING_STACK:+ (this app uses: $APPLING_STACK)}"
+  need() { [ "${1:-}" = "--stack" ] && return 0; appling_in_stack "$2"; }
+  want() { if need "$ARG1" "$1"; then miss "$2"; else echo "  note     $2"; fi; }
+  ARG1="${1:-}"
+  # Supabase
+  if command -v docker >/dev/null 2>&1; then
+    if docker info >/dev/null 2>&1; then ok "Docker is running (for the local Supabase)"
+    else want supabase "Docker isn't running: open Docker Desktop or OrbStack (the local Supabase runs in it)"; fi
+  else want supabase "Docker, for the local Supabase: install Docker Desktop or OrbStack (brew install --cask orbstack)"; fi
+  if command -v supabase >/dev/null 2>&1; then ok "Supabase tool $(supabase --version 2>/dev/null | head -n 1)"
+  else echo "  note     Supabase tool not installed; Appling uses npx supabase (slower). To install: brew install supabase/tap/supabase"; fi
+  # Cloudflare
+  if command -v node >/dev/null 2>&1; then
+    major="$(node -v | sed -E 's/^v([0-9]+).*/\1/')"
+    [ "${major:-0}" -ge 18 ] && ok "Node $(node -v) (runs the Worker and its tests)" || want cloudflare "Node.js 18 or newer for the Worker: brew install node"
+  fi
+  # GitHub
+  if command -v gh >/dev/null 2>&1; then
+    if gh auth status >/dev/null 2>&1; then ok "GitHub tool, signed in"
+    else want github "GitHub tool isn't signed in: run gh auth login"; fi
+  else want github "GitHub tool (gh): brew install gh, then gh auth login"; fi
+  # Google
+  if need "$ARG1" google; then
+    if command -v gcloud >/dev/null 2>&1; then ok "gcloud tool (for Google Cloud steps)"
+    else echo "  note     gcloud tool not installed (optional; the Google Cloud website works too): brew install --cask google-cloud-sdk"; fi
+  fi
+  # Apple
+  if need "$ARG1" apple && [ -n "${APPLING_SCHEME:-}" ] && command -v xcodebuild >/dev/null 2>&1; then
+    root="$(appling_project_root)"; c=()
+    if [ -n "${APPLING_WORKSPACE:-}" ]; then c=(-workspace "$root/$APPLING_WORKSPACE"); elif [ -n "${APPLING_PROJECT:-}" ]; then c=(-project "$root/$APPLING_PROJECT"); fi
+    team="$(xcodebuild -showBuildSettings ${c[@]+"${c[@]}"} -scheme "$APPLING_SCHEME" 2>/dev/null | sed -n 's/^ *DEVELOPMENT_TEAM = //p' | head -n 1)"
+    [ -n "$team" ] && ok "signing team $team" || want apple "no signing team: sign in at Xcode > Settings > Accounts, then pick the team in the app target > Signing & Capabilities"
+  fi
+fi
+
 [ "$problems" -eq 0 ] && echo "Ready." || echo "$problems thing(s) to fix first."
 exit "$problems"
