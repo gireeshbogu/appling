@@ -4,7 +4,7 @@
 
 Website: https://appling-bpw.pages.dev
 
-AI agents start every app from zero. Appling is a Claude Code plugin that keeps what worked in your iPhone apps, with its plan, its proof and its lessons, and reuses it in your next app.
+AI agents remember notes. Appling is a Claude Code plugin that remembers what's proven in your iPhone apps: the plan, the code that passed its test and the lessons, reused in your next app.
 
 - **You describe it.** Say what a feature should do in one sentence. Appling turns it into acceptance checks, and you confirm what "done" means.
 - **1. Try and record.** Your agent builds the feature in the iPhone Simulator with a test, records every try (the code, the screens, the logs) and keeps fixing until the test passes.
