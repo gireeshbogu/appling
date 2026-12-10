@@ -31,7 +31,7 @@ Run `appling-doctor --stack`. For each part asked for, it says what's missing an
 - The Worker needs **Node.js 18+**.
 - GitHub needs the **`gh` tool**, signed in (`gh auth login`, which the user runs).
 - Apple needs **Xcode signed in** to the user's Apple account (Xcode > Settings > Accounts).
-- Google needs a **Google account** that can make Google Cloud projects; the `gcloud` tool is optional.
+- Google needs a **Google account** that can make Google Cloud projects, signed in to **Chrome** with Claude in Chrome on; the `gcloud` tool is optional.
 
 Stop and help the user fix what's missing before going on.
 
@@ -72,8 +72,8 @@ The steps:
 - **Cloudflare:** the user runs `npx wrangler login` once. Deploy with `/appling:deploy cloudflare`. Each secret goes in with `npx wrangler secret put NAME`, which the user types the value into. Put the Worker's address in `Backend.swift`.
 - **Apple Developer account:** keep **Automatically manage signing** on, so Xcode creates the App ID and profiles. For each capability the app needs (Sign in with Apple, Push Notifications, iCloud, App Groups), add it in Xcode > Signing & Capabilities, then run `appling-check stack-setup signing` again to prove the profiles include it. Keys made on developer.apple.com (a Sign in with Apple key for Supabase, an APNs key for push) are downloaded **once**: the user keeps the `.p8` file safe, and it never goes into the project, git or a skill. The App Store Connect app record and TestFlight are made from Xcode (Product > Archive > Distribute) or the App Store Connect website, with the user.
 
-- **Google (Sign in with Google, through Supabase):**
-  1. A Google Cloud project for the app: `gcloud projects create <id>` if `gcloud` is installed and signed in, otherwise the Google Cloud console in the browser.
+- **Google (Sign in with Google, through Supabase):** do these in the user's **Chrome** (Claude in Chrome). It's already signed in to their Google account (the same sign-in as Gmail), and the consent screen and sign-in keys can only be made on the Google Cloud console website anyway. If the Chrome tools aren't available, ask the user to turn on Claude in Chrome (`/chrome` in Claude Code) rather than switching to another way. Open console.cloud.google.com in a new tab, check which Google account is shown at the top right and confirm it with the user, then say before each click what it creates.
+  1. A Google Cloud project for the app (New project, named after the app). `gcloud projects create <id>` also works if the user already uses `gcloud`.
   2. The OAuth consent screen (Google Auth Platform > Branding): app name, support email, and the Supabase project's domain as an authorised domain. Keep it in testing with the user's own Google account as a test user until the app ships; publishing it is a separate step that Google may review.
   3. An OAuth client of type **Web application**, with the authorised redirect URI Supabase shows for Google (`https://<project-ref>.supabase.co/auth/v1/callback`; locally `http://127.0.0.1:54321/auth/v1/callback`). The browser shows the client ID and secret once: the user copies them into Supabase themselves (Authentication > Sign In / Providers > Google). For the local copy they go in `supabase/.env` as `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` and `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET` (check that file is git-ignored), with the Google provider turned on in `supabase/config.toml` or `config.jsonc` reading `env(...)` for both.
   4. In the app, sign in with Supabase's Google sign-in through `ASWebAuthenticationSession`, which returns to the app on a custom scheme such as `<appname>://login-callback`. No URL type needs adding in Xcode for this. Add that address to Supabase's allowed redirect URLs (Authentication > URL Configuration; locally `additional_redirect_urls` in the config).

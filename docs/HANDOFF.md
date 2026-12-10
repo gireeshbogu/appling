@@ -20,7 +20,7 @@ A Claude Code plugin that makes an AI coding agent better at building iPhone app
 - Install: `claude plugin marketplace add gireeshbogu/appling`, then `claude plugin install appling@appling`. Update: `claude plugin update appling@appling`.
 - Team waitlist: GitHub issue form `.github/ISSUE_TEMPLATE/teams-waitlist.yml`. Sign-ups are public issues labelled `teams-waitlist`.
 
-## Commands (plugin 0.4.0)
+## Commands (plugin 0.4.1)
 
 | Command | What it does |
 |---|---|
@@ -74,7 +74,7 @@ Setup: the owner's MacBook Pro, macOS 26.6.1, Xcode 26.6, Claude Code 2.1.126 (S
 - `appling-promote` needs the latest try of each kind to pass, with tests run. `appling-promote --finish <skill>` scans the skill for keys, passwords and secret files and removes `.pending` only if clean.
 - The hook approves `appling-check` except `signing` (Xcode may create App IDs and profiles) and `--reset` (wipes local data); it never approves `appling-stack`, `appling-promote --finish` or any deploy.
 - Skill cards have `kind` (feature or setup), `stack` and `backend` (none, local-tested, deploy-tested). The library, graph and skill-judge know them.
-- Order of tools for online steps: a command or file, then a connector, then the browser. There's no Google Cloud connector that makes OAuth clients (checked 11 Dec), so Google sign-in setup uses `gcloud` or Chrome.
+- Order of tools for online steps: a command or file, then a connector, then the browser. There's no Google Cloud connector that makes OAuth clients (checked 11 Dec), and the Gmail, Drive and Calendar connectors can't reach Google Cloud, so Google sign-in setup runs in the user's Chrome (Claude in Chrome, already signed in to Google). 0.4.1 makes Chrome the default for it, at the owner's request.
 
 **Tested in the cloud session (Linux):**
 - The Worker template: `npm test` passes 2 tests in the real Workers runtime; `wrangler dev` answers `/health`; a broken route fails the check with clear errors.

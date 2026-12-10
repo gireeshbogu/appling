@@ -116,7 +116,7 @@ for p in $parts; do
       case " ${APPLING_STACK:-}$parts " in *" supabase "*) ;; *) echo "  note     Sign in with Google here goes through Supabase: add supabase too" ;; esac
       if command -v gcloud >/dev/null 2>&1; then echo "  ok       gcloud tool found"
       else echo "  note     gcloud tool not installed (optional): brew install --cask google-cloud-sdk"; fi
-      echo "  next     /appling:stack walks through the Google Cloud steps with you"
+      echo "  next     /appling:stack does the Google Cloud steps in your Chrome, where you're already signed in, asking before each one"
       ;;
   esac
 done
