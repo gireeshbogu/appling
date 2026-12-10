@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Appling: a learning loop for iPhone apps</title>
-<meta name="description" content="AI coding agents can remember notes, but they don't keep proven work. Appling turns building iPhone apps into practice, so every app you ship makes your agent better at the next one.">
+<meta name="description" content="AI models start every session from zero, and memory only brings back notes. Appling turns building iPhone apps, front to back, into practice, so every app you ship makes your agent better at the next one.">
 <meta property="og:title" content="Appling: every app you ship teaches the next one">
-<meta property="og:description" content="AI coding agents can remember notes, but they don't keep proven work. Appling turns building iPhone apps into practice, so every app you ship makes your agent better at the next one.">
+<meta property="og:description" content="AI models start every session from zero, and memory only brings back notes. Appling turns building iPhone apps, front to back, into practice, so every app you ship makes your agent better at the next one.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect width='26' height='26' rx='6' fill='%230D0D0D'/%3E%3Cpath d='M13 21V11M13 12C13 8 10 5.5 6 5.5c0 4 3 6.5 7 6.5zM13 14.5c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z' stroke='%23fff' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<meta name="claude:search" content="Minimal landing page for Appling, a practice loop that makes AI coding agents better at building iPhone apps with every app they ship: it builds each feature in the iPhone Simulator and records every try, saves what passed as tested skills with their lessons, and evolves better versions. An organic force-directed graph grows as six example apps (run tracker, language tutor, budget, food delivery, photo editor, travel planner) add 28 common iOS skills, while a realistic iPhone mockup plays native-looking screen recordings of key features: Face ID in the Dynamic Island, Apple Pay with a side-button double-click, a Live Activity on the Lock Screen and in the Dynamic Island, a HealthKit run, Home Screen widgets refreshing an on-device background cut-out and a boarding pass added to Apple Wallet. The graph and the phone move together: as each app joins the graph, the phone plays what it taught. Below, a three-step learning loop (try and record in the iPhone Simulator, save what passed as a skill, explore better versions) how to start from an app you already have (scanning its code and, with permission, past Claude Code sessions for candidate skills that are proven by tests before they are kept), a graph of everything learned, and how to try the Appling Claude Code plugin on a Mac.">
+<meta name="claude:search" content="Minimal landing page for Appling, a practice loop that makes AI coding agents better at building iPhone apps with every app they ship: it builds each feature in the iPhone Simulator and records every try, saves what passed as tested skills with their lessons, and evolves better versions. An organic force-directed graph grows as six example apps (run tracker, language tutor, budget, food delivery, photo editor, travel planner) add 28 common iOS skills, while a realistic iPhone mockup plays native-looking screen recordings of key features: Face ID in the Dynamic Island, Apple Pay with a side-button double-click, a Live Activity on the Lock Screen and in the Dynamic Island, a HealthKit run, Home Screen widgets refreshing an on-device background cut-out and a boarding pass added to Apple Wallet. The graph and the phone move together: as each app joins the graph, the phone plays what it taught. Below, a three-step learning loop (try and record in the iPhone Simulator, save what passed as a skill, explore better versions) how to start from an app you already have (scanning its code and, with permission, past Claude Code sessions for candidate skills that are proven by tests before they are kept), a graph of everything learned, a front-to-back section on the backend and accounts it sets up and tests locally first (Supabase, Cloudflare Workers, GitHub, the Apple Developer account, Sign in with Google), and how to try the Appling Claude Code plugin on a Mac.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
@@ -56,13 +56,13 @@ nav .links a:hover{color:var(--ink)}
 </style>
 <div class="navbar" id="navbar"><nav>
 <a class="logo" href="#top"><svg width="22" height="22" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 23V11M13 12C13 7 9 4 4 4c0 5 4 8 9 8zM13 15c0-5 4-8 9-8 0 5-4 8-9 8z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>appling</a>
-<div class="links"><a href="#how">How it works</a><a href="#skills">Skills</a><a href="#why">Why Appling</a><a href="#faq">FAQ</a><a href="#try">Try it</a><a href="#docs">Docs</a><a href="#teams">Teams</a><a href="https://github.com/gireeshbogu/appling" target="_blank" rel="noopener">GitHub</a><a class="pill" href="#try">Install</a></div>
+<div class="links"><a href="#how">How it works</a><a href="#stack">Front to back</a><a href="#skills">Skills</a><a href="#why">Why Appling</a><a href="#faq">FAQ</a><a href="#try">Try it</a><a href="#docs">Docs</a><a href="#teams">Teams</a><a href="https://github.com/gireeshbogu/appling" target="_blank" rel="noopener">GitHub</a><a class="pill" href="#try">Install</a></div>
 </nav></div>
 <header class="band hero" id="top">
 <h1>Every app you ship teaches the next one.</h1>
-<p class="lede">AI coding agents can remember your notes, but not what they've proven. Each new app still rebuilds the same features, rediscovers the same bugs and reuses old code with no proof it works. Appling turns building into practice, so every app you ship makes your agent better at the next one.</p>
+<p class="lede">AI models don't learn from your work: every session starts from zero, and memory only brings back notes. So each new app rebuilds the same screens, sign-in, database and server, rediscovers the same bugs and reuses old code with no proof it works. Appling turns building into practice, so every app you ship makes your agent better at the next one.</p>
 <div class="cta"><a class="pill" href="#try">Install Appling</a><a class="ghost2" href="https://github.com/gireeshbogu/appling" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>&nbsp;View on GitHub</a></div>
-<p class="meta">Free and open source · Claude Code plugin for Mac · Version 0.3</p>
+<p class="meta">Free and open source · Claude Code plugin for Mac · Version 0.4</p>
 </header>
 
 <style>
@@ -550,7 +550,7 @@ nav .links a:hover{color:var(--ink)}
 .tips b,.fix b{display:block;color:var(--ink);font-weight:600}
 .tips code{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12px}
 .fix a{color:var(--ink)}
-.fix code.inl{display:inline;padding:1px 6px;border-radius:6px;font-size:12px;margin:0}
+.fix code.inl,.flow code.inl{display:inline;padding:1px 6px;border-radius:6px;font-size:12px;margin:0}
 footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-top:22px}
 </style>
 <section class="band" id="how"><div class="wrap">
@@ -561,6 +561,39 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:
 <div><span class="num">01</span><h3>Try and record</h3><p>Your agent builds one feature at a time in the iPhone Simulator, with a test. It records every try (the code, the screens, the logs) and keeps fixing until the test passes.</p></div>
 <div><span class="num">02</span><h3>Save what works</h3><p>What passed becomes a skill: its code, its test, the proof and the lessons from the failed tries. Every app you build shares one library, so the next app starts with it.</p></div>
 <div><span class="num">03</span><h3>Explore</h3><p>The agent tries better versions of a skill against the same test and keeps the winner. It also picks new features the library doesn't have yet and learns them.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="stack"><div class="wrap fb">
+<style>
+.fb{border-top:1px solid var(--line);padding-top:clamp(28px,4vw,48px)}
+.fb-head{display:flex;justify-content:space-between;align-items:end;gap:16px 40px;flex-wrap:wrap;margin-bottom:clamp(20px,3vw,32px)}
+.fb-head .sec-p{margin:0}
+.fb-head code{font:500 13px/1.5 "JetBrains Mono",monospace;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 14px;overflow-wrap:anywhere}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.parts>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:20px 22px 22px;display:grid;gap:6px;align-content:start}
+.parts h3{font-size:18px;margin:0;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.parts h3 code{font:500 12px "JetBrains Mono",monospace;color:var(--mute);font-weight:500}
+.parts p{margin:0;color:var(--mute)}
+.parts .pr{font-size:14px;color:var(--ink);margin-top:6px}
+.parts .pr b{font-weight:600}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px 40px;margin-top:clamp(24px,3vw,36px)}
+.rules b{display:block;font-weight:600}
+.rules p{margin:0;color:var(--mute)}
+</style>
+<div class="fb-head"><div><h2 class="sec-h">Front to back</h2><p class="sec-p">Most of the time in an app goes into what's behind the screens: accounts, a database, a server, signing. Appling sets those up, tests them on your Mac first, and remembers how, so the next app's setup takes minutes.</p></div><code>/appling:stack supabase cloudflare github apple google</code></div>
+<div class="parts">
+<div><h3>iPhone app <code>xcode</code></h3><p>A SwiftUI app with a UI test target, made without Xcode's setup screens, and a file that points it at the right backend.</p><p class="pr"><b>Proof:</b> UI tests in the Simulator, against the local backend.</p></div>
+<div><h3>Database and sign-in <code>supabase</code></h3><p>Tables, sign-in and storage, written as migrations. Every table gets row level security, so people only see their own rows.</p><p class="pr"><b>Proof:</b> database tests on a local Supabase, including one person trying to read another's rows.</p></div>
+<div><h3>The app's server <code>cloudflare</code></h3><p>A Cloudflare Worker for what can't live on the phone: secret keys, AI calls, checks before saving.</p><p class="pr"><b>Proof:</b> tests inside the real Workers runtime, on your Mac.</p></div>
+<div><h3>Code and checks <code>github</code></h3><p>A private repo, with the server and database tests running on every push.</p><p class="pr"><b>Proof:</b> green checks on GitHub.</p></div>
+<div><h3>Signing and capabilities <code>apple</code></h3><p>Your team, the App ID and capabilities such as Sign in with Apple and push, through your Apple Developer account.</p><p class="pr"><b>Proof:</b> a signed build for a real iPhone.</p></div>
+<div><h3>Sign in with Google <code>google</code></h3><p>The Google Cloud project, consent screen and sign-in key, set up in your own Chrome, where you're already signed in.</p><p class="pr"><b>Proof:</b> faked in tests, then checked online, like Face ID.</p></div>
+</div>
+<div class="rules">
+<div><b>Local first</b><p>Every part is proven on copies running on your Mac before anything goes online.</p></div>
+<div><b>Online only with your yes</b><p>Each step says what it creates and asks first. Claude uses a command where it can, then a connector, then your browser.</p></div>
+<div><b>Keys stay with you</b><p>You type passwords and secret keys yourself. A skill that holds one can't be saved.</p></div>
 </div>
 </div></section>
 
@@ -591,7 +624,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:
 </div></section>
 
 <section class="band" id="why"><div class="wrap vs-wrap">
-<div><h2 class="sec-h">Why not just use Claude or Codex?</h2><p class="sec-p">Appling runs on top of them. Claude or Codex is the developer; Appling is that developer's practice and proof across all your apps.</p><p class="sec-p" style="margin:0">These tools already have memory: Claude Code, for example, keeps notes about each project and reads them in every session. Appling works alongside that, but keeps something different. A note says what was learned; a skill is the working code, the test that proves it and the record of every try, shared across all your apps and replaced only when a better version passes the same test.</p></div>
+<div><h2 class="sec-h">Why not just use Claude or Codex?</h2><p class="sec-p">Appling runs on top of them. Claude or Codex is the developer; Appling is that developer's practice and proof across all your apps.</p><p class="sec-p" style="margin:0">The models behind these tools are stateless: they don't learn from your work, and each session starts from zero. The tools add memory on top: Claude Code, for example, reads notes about each project at the start of every session. Appling works alongside that, but keeps something different. A note says what was learned; a skill is the working code, the test that proves it and the record of every try, shared across all your apps and replaced only when a better version passes the same test.</p></div>
 <div class="vs" role="table" aria-label="An AI coding tool with memory alone compared with the same tool using Appling">
  <div class="vr vh" role="row"><span role="columnheader"></span><span role="columnheader">With memory alone</span><span role="columnheader">With Appling</span></div>
  <div class="vr" role="row"><b role="rowheader">A failed try</b><span role="cell">Maybe a note about it</span><span role="cell">Recorded with the screens, logs and fix</span></div>
@@ -603,7 +636,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:
 </div></section>
 
 <section class="band"><div class="wrap ev">
-<div><h2 class="sec-h">Why it should be faster</h2><p class="sec-p" style="margin:0">Most of an iPhone app is the same work as the last one: sign-in, payments, widgets, the App Store. Appling makes sure that work is done once, tested, and then reused. We still have to measure how much faster it is.</p></div>
+<div><h2 class="sec-h">Why it should be faster</h2><p class="sec-p" style="margin:0">Most of an iPhone app is the same work as the last one: sign-in, a database, a server, payments, widgets, the App Store. Appling makes sure that work is done once, tested, and then reused. We still have to measure how much faster it is.</p></div>
 <ul>
 <li><b>It starts from working code</b>Every skill already passed a test in another app, so the agent adapts code that works instead of writing and debugging it from scratch.</li>
 <li><b>Mistakes aren't made twice</b>The lessons from failed tries travel with the skill, such as a missing Apple Pay merchant ID, so the next app avoids them.</li>
@@ -617,6 +650,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:
 <ol>
 <li><b>Install the plugin</b><code>claude plugin marketplace add gireeshbogu/appling</code><code>claude plugin install appling@appling</code><span class="f">Or <a href="https://github.com/gireeshbogu/appling/raw/main/download/appling.zip">download appling.zip</a> and run <code class="inl">claude --plugin-dir ~/Downloads/appling</code>.</span></li>
 <li><b>Start a new app: one command, no Xcode setup screens</b><code>mkdir Wobble &amp;&amp; cd Wobble &amp;&amp; claude</code><code>/appling:new Wobble a funhouse mirror camera</code><span class="f">It creates the app with its tests, proves it builds and suggests the first features. Already have an app? Add a UI Testing Bundle target in Xcode, then run <code class="inl">/appling:setup</code> in its folder, and <code class="inl">/appling:import</code> to find what it can teach.</span></li>
+<li><b>Add the backend and accounts, if the app needs them</b><code>/appling:stack supabase cloudflare github apple google</code><span class="f">Each part is tested on your Mac first, and nothing goes online without your yes. Open Docker Desktop first: the local Supabase runs in it.</span></li>
 <li><b>Describe a feature, confirm its checks, then it tries and records</b><code>/appling:feature Bulge, Twirl and Pinch buttons that warp the photo</code></li>
 <li><b>Save what works: keep it as a skill for every app</b><code>/appling:save funhouse-mirror funhouse_mirror</code></li>
 <li><b>Explore: try better versions, or learn a new feature</b><code>/appling:evolve funhouse-mirror</code><code>/appling:practice</code></li>
@@ -651,17 +685,37 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:
 </div></div>
 </div>
 <div class="dgrid">
+<div><h3>With a backend</h3>
+<ol class="flow">
+<li><b>Open Docker Desktop</b><span>Or OrbStack. The local copy of Supabase runs in it. Check your Mac with <code class="inl">appling-doctor --stack</code>.</span></li>
+<li><b>Add the parts the app needs</b><code>/appling:stack supabase cloudflare github apple google</code><span>Pick only the ones you need. Each is added as files, tested on your Mac, then connected to your accounts one step at a time, after you say yes.</span></li>
+<li><b>Build a feature that uses them</b><code>/appling:feature Save each person's stickers to their account</code><span>It writes the database change and its tests first (people only see their own rows), then the app's part, tested against the local backend.</span></li>
+<li><b>Save it</b><code>/appling:save saved-stickers</code><span>Saved only if both the app's test and the backend's tests passed, and only if it holds no keys.</span></li>
+<li><b>Put it online</b><code>/appling:deploy</code><span>Runs every test, shows what will change, and deploys only after you say yes.</span></li>
+</ol></div>
+<div><h3>What it adds to your app</h3>
+<div class="cmds">
+<div><code>supabase/migrations/</code><span>Database changes, one file each</span></div>
+<div><code>supabase/tests/database/</code><span>Tests of who can see and change what</span></div>
+<div><code>server/</code><span>The Cloudflare Worker and its tests</span></div>
+<div><code>.github/workflows/</code><span>Tests that run on every push</span></div>
+<div><code><i>App</i>/Backend.swift</code><span>Where the app finds the backend: local while testing, online when released</span></div>
+<div><code>server/.dev.vars</code><span>Your local secret keys. Never in git, never in a skill</span></div>
+</div></div>
+</div>
+<div class="dgrid">
 <div><h3>Good to know</h3>
 <ul class="tips">
 <li><b>One feature at a time</b>Small features pass sooner and make better skills. "Add a Share button" works better than "build the whole photo editor".</li>
 <li><b>All your apps share one library</b>Skills live in <code>~/.appling/library</code> on your Mac. Each app keeps its own tries in its <code>.appling</code> folder.</li>
 <li><b>The Simulator can't test everything</b>The camera, Face ID and Apple Pay are faked in tests. Check them on your iPhone before you ship.</li>
-<li><b>Fewer questions</b>Appling's own commands run without asking. Claude Code still asks before it changes your code or runs anything else.</li>
+<li><b>Fewer questions</b>Appling's own commands run without asking. Claude Code still asks before it changes your code, creates anything online or deploys.</li>
 </ul></div>
 <div><h3>If something goes wrong</h3>
 <ul class="fix">
 <li><b>Get the newest version</b>In Terminal, then start Claude Code again:<code>claude plugin update appling@appling</code></li>
-<li><b>Check your Mac</b>Ask Claude to run <code class="inl">appling-doctor</code>. It checks Xcode, the Simulator and your settings, and gives a one-line fix for anything missing.</li>
+<li><b>Check your Mac</b>Ask Claude to run <code class="inl">appling-doctor</code>, or <code class="inl">appling-doctor --stack</code> for the backend. It checks Xcode, the Simulator, Docker, Node, GitHub and signing, and gives a one-line fix for anything missing.</li>
+<li><b>Docker isn't running</b>Open Docker Desktop or OrbStack, wait until it has started, then try again. The first local Supabase start downloads it and takes several minutes.</li>
 <li><b>Still stuck?</b><a href="https://github.com/gireeshbogu/appling/issues" target="_blank" rel="noopener">Open a GitHub issue</a> with what you typed and what you saw.</li>
 </ul></div>
 </div>
@@ -671,6 +725,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:
 <ul>
 <li><b>One library for the team</b>Everyone's apps add to the same skills, with a review before a skill is shared and a record of who approved it.</li>
 <li><b>Checked on more iPhones</b>Cloud Simulators run each skill's test on several iOS versions and devices, and again when Apple ships a new iOS.</li>
+<li><b>Backend checks in the cloud</b>Every skill's database and server tests run on fresh test backends, so a shared skill keeps working as Supabase and Cloudflare change.</li>
 <li><b>Verified starter skills</b>Tested skills for common features such as Apple Pay, sign-in and widgets, updated for each iOS release.</li>
 <li><b>Reports</b>Which skills get reused, how many tries each feature takes and which skills keep failing.</li>
 <li><b>Company controls</b>Single sign-on, an audit log, private libraries and an option to run it on your own servers.</li>
@@ -679,8 +734,8 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:
 <section class="band" id="faq"><div class="wrap faq-wrap">
 <h2 class="sec-h">Questions</h2>
 <div class="faq">
-<details open><summary>Why would anyone need Appling?</summary><div class="fa"><p><b class="fh">The problem:</b> AI agents write apps fast and can remember notes, but they don't keep proven work. Each new app rebuilds the same features, hits the same bugs and reuses old code with no proof it works.</p><p><b class="fh">The solution:</b> Appling makes every app practice for the next. Each feature is built against checks you confirm, every try is recorded, and only what passes is kept as a skill that all your apps share.</p></div></details>
-<details><summary>Doesn't Claude already have memory?</summary><div class="fa"><p>Yes, and it helps. Claude remembers your preferences, and Claude Code keeps notes about each project. Appling works alongside that. The difference is proof: a note says what was learned, while a skill is working code with its test and the record of every try. Skills are shared across all your apps and improve when a better version passes the same test.</p></div></details>
+<details open><summary>Why would anyone need Appling?</summary><div class="fa"><p><b class="fh">The problem:</b> AI agents write apps fast, but the models behind them start every session from zero, and memory only brings back notes, not proven work. Each new app rebuilds the same features, hits the same bugs and reuses old code with no proof it works.</p><p><b class="fh">The solution:</b> Appling makes every app practice for the next. Each feature is built against checks you confirm, every try is recorded, and only what passes is kept as a skill that all your apps share.</p></div></details>
+<details><summary>Doesn't Claude already have memory?</summary><div class="fa"><p>The model itself doesn't: it doesn't learn from your sessions, and each one starts fresh. The apps around it add memory, and it helps: Claude remembers your preferences, and Claude Code reads notes about each project. Appling works alongside that. The difference is proof: a note says what was learned, while a skill is working code with its test and the record of every try. Skills are shared across all your apps and improve when a better version passes the same test.</p></div></details>
 <details><summary>Can't I just write my own skill files?</summary><div class="fa"><p>You can. Most people don't, and hand-written skills describe code without proving it. Appling writes skills as a side effect of building, each with a test that passed, the lessons from every failed try, and a newer version only when it passes the same test.</p></div></details>
 <details><summary>Can it learn from my past chats?</summary><div class="fa"><p>From your past Claude Code sessions on this Mac, yes, if you agree: <code>/appling:import</code> reads them locally to find what you built and which errors kept coming back. Chats in the Claude app can be added from Claude's data export. What it finds stays a candidate until a test proves it.</p></div></details>
 <details><summary>Does it handle the backend too?</summary><div class="fa"><p>Yes, from version 0.4. <code>/appling:stack</code> adds Supabase (database and sign-in), a Cloudflare Worker (the app's own server), GitHub checks, your Apple Developer account and Sign in with Google. Each part is tested on local copies on your Mac first: database tests prove people only see their own rows, and server tests run in the real Workers runtime. Nothing is created online or deployed until you say yes, and you type every password and key yourself. How you set it all up is saved as a skill too, so the next app's setup is quicker. Real sign-in, speed and costs can only be checked online, and skills say so until you do.</p></div></details>

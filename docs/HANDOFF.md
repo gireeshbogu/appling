@@ -7,7 +7,7 @@ Handoff for a new session, written 9 December 2026 after the first real-Mac test
 A Claude Code plugin that makes an AI coding agent better at building iPhone apps with every app you ship.
 
 - **The loop:** the developer describes a feature and confirms its acceptance checks. The agent builds it in the iPhone Simulator with a UI test and records every try (screens, logs, errors, notes). What passes is saved as a **skill** shared by all the developer's apps. `/appling:evolve` tries better versions against the same test, and `/appling:practice` suggests new features to learn.
-- **Positioning:** "notes vs proof". Claude and Codex already have memory, so Appling keeps proven skills, not notes: working code, the test that proves it, and the record of every try. It runs on top of Claude Code; it doesn't replace it.
+- **Positioning:** "notes vs proof". The models are stateless (each session starts from zero); Claude and Codex add memory on top, which brings back notes. Appling keeps proven skills, not notes: working code, the test that proves it, and the record of every try. It runs on top of Claude Code; it doesn't replace it.
 - **Inspiration:** ASPIRE (Advanced Self-Practice and Iterative Refinement), adapted from tasks to iPhone features.
 - **Developer's role:** decides what to build, confirms what "done" means, judges how it looks, approves what ships. The agent stops and asks after 5 failed tries.
 - **Front to back (0.4.0):** the owner spends most app time on the backend, so Appling now covers the owner's own stack: Xcode, the Apple Developer account, GitHub, Supabase, Cloudflare and Sign in with Google. Backends are proven on local copies first; anything online asks first.
@@ -82,6 +82,8 @@ Setup: the owner's MacBook Pro, macOS 26.6.1, Xcode 26.6, Claude Code 2.1.126 (S
 - `appling-stack`, `appling-check` (server and db, through a Supabase stand-in), `appling-try --with-backend` (fake xcodebuild: all three addresses arrive, the Worker answers and is stopped), promote's two gates, the secret scan, the graph and library, and 17 hook cases.
 - npm 10.9 (with Node 22) fails with "reading 'edgesOut'" on vitest 4; `appling_npm_install` retries with `npx npm@11`, which works.
 
+**Website (11 Dec):** a "Front to back" section (`#stack`) with the six parts and their proof, a "With a backend" walkthrough and "What it adds to your app" in the Docs, a Try-it step for `/appling:stack`, and stateless wording in the hero, the Claude-or-Codex section and the FAQ.
+
 **Not yet tested on a real Mac:** the real Supabase stack in Docker (its images were too big to download in the cloud session), `supabase status -o env` key names on the owner's CLI version, `Backend.swift` compiling, Simulator apps reaching 127.0.0.1, the signing check, the GitHub workflows on GitHub, and every online step.
 
 ## Ideas discussed, not built
@@ -98,7 +100,6 @@ Setup: the owner's MacBook Pro, macOS 26.6.1, Xcode 26.6, Claude Code 2.1.126 (S
   - Rule: never move existing features out of the free plugin.
 - **Backend, later:** Google Cloud, AWS and Baseten beyond sign-in; Supabase Edge Functions; a skill that proves a Worker checks Supabase access tokens; cloud test backends as part of the paid team plan.
 - **Not done:**
-  - landing-page demo terminal still shows `/appling:setup`, not `/appling:new`
   - no GitHub release or tags (users install from `main`)
   - no custom domain
   - old Google Drive zips (0.1.0–0.2.0) still shared
