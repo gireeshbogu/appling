@@ -9,6 +9,7 @@
 <meta property="og:description" content="AI models have no memory of their own, and the memory tools like Claude add keeps notes. Appling keeps proof for your iPhone apps, front to back: the plan, the code that passed its test and the lessons, reused in your next app.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
+<script>try{const t=localStorage.getItem('appling-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect width='26' height='26' rx='6' fill='%230D0D0D'/%3E%3Cpath d='M13 21V11M13 12C13 8 10 5.5 6 5.5c0 4 3 6.5 7 6.5zM13 14.5c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z' stroke='%23fff' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta name="claude:search" content="Minimal landing page for Appling, a practice loop that makes AI coding agents better at building iPhone apps with every app they ship: it builds each feature in the iPhone Simulator and records every try, saves what passed as tested skills with their lessons, and evolves better versions. An organic force-directed graph grows as six example apps (run tracker, language tutor, budget, food delivery, photo editor, travel planner) add 31 common iOS and backend skills, while a realistic iPhone mockup plays native-looking screen recordings of key features: Face ID in the Dynamic Island, Apple Pay with a side-button double-click, a Live Activity on the Lock Screen and in the Dynamic Island, a HealthKit run, Home Screen widgets refreshing an on-device background cut-out and a boarding pass added to Apple Wallet. The graph and the phone move together: as each app joins the graph, the phone plays what it taught. Below, a three-step learning loop (try and record in the iPhone Simulator, save what passed as a skill, explore better versions) how to start from an app you already have (scanning its code and, with permission, past Claude Code sessions for candidate skills that are proven by tests before they are kept), a graph of everything learned, a front-to-back section on the backend and accounts it sets up and tests locally first (Supabase, Cloudflare Workers, GitHub, the Apple Developer account, Sign in with Google), and how to try the Appling Claude Code plugin on a Mac.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css">
@@ -44,6 +45,9 @@ nav{display:flex;align-items:center;gap:24px;padding:18px max(5vw,16px);max-widt
 nav .links{display:flex;gap:22px;margin-left:auto;align-items:center;flex-wrap:wrap}
 nav .links a{color:var(--mute);text-decoration:none;font-size:15px}
 nav .links a:hover{color:var(--ink)}
+.theme{all:unset;cursor:pointer;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--mute);border:1px solid var(--line)}
+.theme:hover{color:var(--ink);background:var(--soft)}.theme:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.theme .sun{display:none}.is-dark .theme .sun{display:block}.is-dark .theme .moon{display:none}
 .pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;background:var(--ink);color:var(--bg)!important;font-weight:500;font-size:15px;text-decoration:none}
 .hero{text-align:center;padding-top:clamp(40px,7vw,96px);padding-bottom:12px}
 .hero h1{font-size:clamp(36px,5.2vw,68px);line-height:1.04;max-width:900px;margin:0 auto}
@@ -56,7 +60,7 @@ nav .links a:hover{color:var(--ink)}
 </style>
 <div class="navbar" id="navbar"><nav>
 <a class="logo" href="#top"><svg width="22" height="22" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 23V11M13 12C13 7 9 4 4 4c0 5 4 8 9 8zM13 15c0-5 4-8 9-8 0 5-4 8-9 8z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>appling</a>
-<div class="links"><a href="#how">How it works</a><a href="#stack">Front to back</a><a href="#skills">Skills</a><a href="#why">Why Appling</a><a href="#faq">FAQ</a><a href="#try">Try it</a><a href="#docs">Docs</a><a href="#teams">Teams</a><a href="https://github.com/gireeshbogu/appling" target="_blank" rel="noopener">GitHub</a><a class="pill" href="#try">Install</a></div>
+<div class="links"><a href="#how">How it works</a><a href="#stack">Front to back</a><a href="#docs">Docs</a><a href="#faq">FAQ</a><a href="https://github.com/gireeshbogu/appling" target="_blank" rel="noopener">GitHub</a><button class="theme" id="theme" type="button" aria-label="Switch to dark mode"><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button><a class="pill" href="#try">Install</a></div>
 </nav></div>
 <header class="band hero" id="top">
 <h1>Every app you ship teaches the next one.</h1>
@@ -67,7 +71,7 @@ nav .links a:hover{color:var(--ink)}
 
 <style>
 .stage{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:clamp(24px,4vw,56px);align-items:start}
-@media (max-width:760px){nav{flex-wrap:nowrap;gap:12px;padding:14px 16px}nav .links a:not(.pill){display:none}nav .links{gap:0}nav .pill{min-height:40px;padding:0 16px;font-size:14px}}
+@media (max-width:760px){nav{flex-wrap:nowrap;gap:12px;padding:14px 16px}nav .links a:not(.pill){display:none}nav .links{gap:10px}nav .pill{min-height:40px;padding:0 16px;font-size:14px}}
 @media (max-width:900px){
  .stage{gap:0}
  .stage>div:first-child{display:contents}
@@ -622,7 +626,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:
 {
 const map=document.getElementById('fmap'),svg=map.querySelector('.fm-lines'),dot=map.querySelector('.fm-dot'),cap=map.querySelector('.fm-cap p'),num=map.querySelector('.fm-cap .n');
 const N=k=>map.querySelector('[data-n="'+k+'"]');
-const E=[['apple','app','signs'],['app','supa','data'],['google','supa','sign-in'],['app','worker','requests'],['worker','ai','AI call'],['github','supa','tests',1],['github','worker','tests',1]];
+const E=[['apple','app','signs'],['app','supa','data',0,1],['google','supa','sign-in',0,1],['app','worker','requests',0,1],['worker','ai','AI call',0,1],['github','supa','tests',1],['github','worker','tests',1]];
 const STEPS=[
  {hops:[[['apple','app']]],on:['apple','app'],t:'Apple signs the app, so it runs on her iPhone.'},
  {hops:[[['app','supa']],[['supa','google']],[['google','supa']],[['supa','app']]],on:['app','supa','google'],t:'She signs in with Google. Supabase checks it.'},
@@ -630,27 +634,31 @@ const STEPS=[
  {hops:[[['app','worker']],[['worker','ai']],[['ai','worker']],[['worker','app']]],on:['app','worker','ai'],t:'The server asks AI for a suggestion. The key never touches the phone.'},
  {hops:[[['github','supa'],['github','worker']]],on:['github','supa','worker'],t:'Every push re-runs the database and server tests on GitHub.'}];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let C={};const ns='http://www.w3.org/2000/svg';
+let C={},R={};const ns='http://www.w3.org/2000/svg';
+const MK='<defs>'+[['fmA','var(--faint)'],['fmB','var(--ink)']].map(([id,c])=>'<marker id="'+id+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:'+c+'"/></marker>').join('')+'</defs>';
+function rim(k,to){const [cx,cy]=C[k],[hw,hh]=R[k],dx=to[0]-cx,dy=to[1]-cy,s=Math.min(dx?(hw+7)/Math.abs(dx):1e9,dy?(hh+7)/Math.abs(dy):1e9);return [cx+dx*s,cy+dy*s]}
+function ends(a,b){return [rim(a,C[b]),rim(b,C[a])]}
 function layout(){
-  const r=map.getBoundingClientRect();svg.setAttribute('viewBox','0 0 '+r.width+' '+r.height);svg.innerHTML='';map.querySelectorAll('.fm-el').forEach(e=>e.remove());
-  map.querySelectorAll('.fm-node').forEach(n=>{const b=n.getBoundingClientRect();C[n.dataset.n]=[b.left-r.left+b.width/2,b.top-r.top+b.height/2]});
-  E.forEach(([a,b,l,t])=>{const p=C[a],q=C[b];if(!p||!q)return;const ln=document.createElementNS(ns,'line');
-    ln.setAttribute('x1',p[0]);ln.setAttribute('y1',p[1]);ln.setAttribute('x2',q[0]);ln.setAttribute('y2',q[1]);ln.dataset.e=a+'|'+b;if(t)ln.classList.add('t');svg.appendChild(ln);
+  const r=map.getBoundingClientRect();svg.setAttribute('viewBox','0 0 '+r.width+' '+r.height);svg.innerHTML=MK;map.querySelectorAll('.fm-el').forEach(e=>e.remove());
+  map.querySelectorAll('.fm-node').forEach(n=>{const b=n.getBoundingClientRect();C[n.dataset.n]=[b.left-r.left+b.width/2,b.top-r.top+b.height/2];R[n.dataset.n]=[b.width/2,b.height/2]});
+  E.forEach(([a,b,l,t,two])=>{if(!C[a]||!C[b])return;const [p,q]=ends(a,b),ln=document.createElementNS(ns,'line');
+    ln.setAttribute('x1',p[0]);ln.setAttribute('y1',p[1]);ln.setAttribute('x2',q[0]);ln.setAttribute('y2',q[1]);ln.dataset.e=a+'|'+b;if(t)ln.classList.add('t');if(two)ln.dataset.two='1';mark(ln,false);svg.appendChild(ln);
     const el=document.createElement('span');el.className='fm-el';el.textContent=l;el.style.left=(p[0]+q[0])/2+'px';el.style.top=(p[1]+q[1])/2+'px';map.appendChild(el)})}
+function mark(ln,on){const m='url(#'+(on?'fmB':'fmA')+')';ln.setAttribute('marker-end',m);if(ln.dataset.two)ln.setAttribute('marker-start',m);else ln.removeAttribute('marker-start')}
 const edge=(a,b)=>svg.querySelector('[data-e="'+a+'|'+b+'"],[data-e="'+b+'|'+a+'"]');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let visible=false,running=false;
-function move(d,a,b,ms){const p=C[a],q=C[b];if(!p||!q)return Promise.resolve();
+function move(d,a,b,ms){if(!C[a]||!C[b])return Promise.resolve();const [p,q]=ends(a,b);
   return d.animate([{transform:'translate('+p[0]+'px,'+p[1]+'px)',opacity:1},{transform:'translate('+q[0]+'px,'+q[1]+'px)',opacity:1}],{duration:ms,easing:'cubic-bezier(.45,0,.25,1)',fill:'forwards'}).finished}
 async function loop(){
   if(running)return;running=true;map.classList.add('run');let i=0;
   while(visible){const s=STEPS[i];
     map.querySelectorAll('.fm-node').forEach(n=>n.classList.toggle('on',s.on.includes(n.dataset.n)));
-    svg.querySelectorAll('line').forEach(l=>l.classList.remove('on'));
+    svg.querySelectorAll('line').forEach(l=>{l.classList.remove('on');mark(l,false)});
     num.textContent=(i+1)+' of '+STEPS.length;cap.textContent=s.t;
     const narrow=getComputedStyle(svg).display==='none';
     for(const group of s.hops){
-      group.forEach(([a,b])=>{const e=edge(a,b);if(e)e.classList.add('on')});
+      group.forEach(([a,b])=>{const e=edge(a,b);if(e){e.classList.add('on');mark(e,true)}});
       if(narrow){await wait(500);continue}
       const dots=group.map((h,k)=>k===0?dot:Object.assign(dot.cloneNode(),{}));dots.forEach(d=>{if(d!==dot)map.appendChild(d)});
       await Promise.all(group.map(([a,b],k)=>move(dots[k],a,b,650)));
@@ -816,7 +824,7 @@ else{new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)loop(
 <details><summary>Does it only work with Claude?</summary><div class="fa"><p>For now, Claude Code. Skills are plain files, so other AI tools could read them later.</p></div></details>
 </div>
 </div></section>
-<div class="band" style="padding-top:0"><footer class="wrap"><span>Appling: a young apple tree, grown by grafting. <a href="https://github.com/gireeshbogu/appling" target="_blank" rel="noopener" style="color:inherit">GitHub</a></span><span>The apps, restaurant and numbers in the demo are examples.</span></footer></div>
+<div class="band" style="padding-top:0"><footer class="wrap"><span>Appling: a young apple tree, grown by grafting. <a href="https://github.com/gireeshbogu/appling" target="_blank" rel="noopener" style="color:inherit">GitHub</a> · <a href="#teams" style="color:inherit">For teams</a></span><span>The apps, restaurant and numbers in the demo are examples.</span></footer></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
@@ -1191,6 +1199,11 @@ else{gsap.ticker.add(draw);document.fonts.ready.then(grow)}
 const io=new IntersectionObserver(es=>es.forEach(e=>{const tls=[master].filter(Boolean);tls.forEach(x=>e.isIntersecting?x.resume():x.pause())}),{threshold:.1});io.observe(tree);
 }
 
+{const root=document.documentElement,btn=document.getElementById('theme'),mq=matchMedia('(prefers-color-scheme: dark)');
+ const isDark=()=>root.dataset.theme==='dark'||(root.dataset.theme!=='light'&&mq.matches);
+ const sync=()=>{const d=isDark();root.classList.toggle('is-dark',d);btn.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode')};
+ btn.addEventListener('click',()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('appling-theme',t)}catch(e){}sync()});
+ mq.addEventListener('change',sync);new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-theme']});sync()}
 {const nb=document.getElementById('navbar');const f=()=>nb.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',f,{passive:true});f()}
 
 {/* A shared link like #docs: jump again once the page above has finished growing. */
