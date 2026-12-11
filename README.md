@@ -10,7 +10,7 @@ AI models have no memory of their own. Tools like Claude now add memory, but it 
 - **1. Try and record.** Your agent builds the feature in the iPhone Simulator with a test, records every try (the code, the screens, the logs) and keeps fixing until the test passes.
 - **2. Save what works.** What passed becomes a skill: its code, its test, the proof and the lessons from the failed tries. Every app you build shares one library.
 - **3. Explore.** The agent tries better versions of a skill against the same test and keeps the winner, and suggests new features to learn.
-- **Front to back.** Apps need more than screens. `/appling:stack` adds the backend and accounts (Supabase, a Cloudflare Worker, GitHub, your Apple Developer account and Sign in with Google), tests them on local copies first, and learns the setup as a skill too.
+- **Full stack.** Apps need more than screens. `/appling:stack` adds the backend and accounts (Supabase, a Cloudflare Worker, GitHub, your Apple Developer account and Sign in with Google), tests them on local copies first, and learns the setup as a skill too.
 
 Version 0.4 is an early release for testing. Please [open an issue](https://github.com/gireeshbogu/appling/issues) with anything that breaks on your Mac.
 
