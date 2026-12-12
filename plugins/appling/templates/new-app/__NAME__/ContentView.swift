@@ -4,7 +4,9 @@ struct ContentView: View {
     var body: some View {
         VStack(spacing: 12) {
             Image(systemName: "sparkles")
-                .font(.system(size: 48))
+                .font(.largeTitle)
+                .imageScale(.large)
+                .accessibilityHidden(true)
                 .foregroundStyle(.tint)
             Text("__NAME__")
                 .font(.largeTitle.bold())

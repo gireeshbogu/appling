@@ -40,4 +40,4 @@ Work through these steps and tell the user briefly what you found and did.
 
 9. **Prove the loop.** Run `appling-try setup-check` once. It runs the project's tests and saves a trace. If it fails because of the project rather than Appling (for example a missing signing team for the Simulator), explain the cause and the fix.
 
-10. **Finish** with one short summary: scheme, simulator, the number of skills in the library (`appling-library`), and the next step: `/appling:feature <what the app should do>`. If the project already has a `supabase/` folder or a Worker (`wrangler.jsonc` or `wrangler.toml`), suggest `/appling:stack` to bring them into Appling's checks.
+10. **Finish** with one short summary: scheme, simulator, the number of skills in the library (`appling-library`), and the next step: `/appling:feature <what the app should do>`. Suggest `/appling:design` to add Appling's design checks and review the app's screens. If the project already has a `supabase/` folder or a Worker (`wrangler.jsonc` or `wrangler.toml`), suggest `/appling:stack` to bring them into Appling's checks.

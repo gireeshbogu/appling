@@ -43,7 +43,7 @@ Two or three sentences: what a person sees, and what the code handles for them.
 For a setup skill, list the steps instead, each with the tool that did it (a command, a connector or the browser) and what the person had to do themselves (sign in, type a key, approve a cost).
 
 ## The test
-What the test checks, the accessibility identifiers it relies on, and any launch argument (such as `-appling-uitest`) that swaps in a fake for system UI. For backend parts: what the database tests prove about who can see what, and what the server tests check.
+What the test checks (including Apple's accessibility audit on each screen), the accessibility identifiers it relies on, and any launch argument (such as `-appling-uitest`) that swaps in a fake for system UI. For backend parts: what the database tests prove about who can see what, and what the server tests check.
 
 ## What went wrong before
 Short, reusable lessons from the failed tries in `proof/tries.md`. One line each, phrased as advice.

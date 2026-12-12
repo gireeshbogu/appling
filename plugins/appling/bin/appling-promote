@@ -117,8 +117,8 @@ if [ -n "$check_try" ]; then
   [ -n "$ios_try" ] || { for f in command.txt code.diff new-files.txt notes.md; do [ -f "$check_try/$f" ] && cp "$check_try/$f" "$dest/proof/"; done; }
 fi
 k=0
-for img in "$try"/screens/*.png "$try"/attachments/*.png; do
-  [ -f "$img" ] || continue; k=$((k + 1)); [ "$k" -le 12 ] || break
+for img in "$src_try"/screens/*.png "$src_try"/attachments/*.png; do
+  [ -f "$img" ] || continue; k=$((k + 1)); [ "$k" -le 18 ] || break
   cp "$img" "$dest/proof/screens/$(printf '%02d' "$k")-$(basename "$img")"
 done
 

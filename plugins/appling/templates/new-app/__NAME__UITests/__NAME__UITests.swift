@@ -21,4 +21,18 @@ final class __NAME__UITests: XCTestCase {
         shot.lifetime = .keepAlways
         add(shot)
     }
+
+    /// The first screen passes Apple's accessibility audit, and looks right in light mode,
+    /// dark mode and with the largest text size (see ApplingDesign.swift).
+    @MainActor
+    func testFirstScreenDesign() throws {
+        let app = XCUIApplication()
+        app.launchArguments += ["-appling-uitest"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["appTitle"].waitForExistence(timeout: 10))
+        try applingAudit(app)
+        applingDesignShots("first-screen") { app in
+            _ = app.staticTexts["appTitle"].waitForExistence(timeout: 10)
+        }
+    }
 }

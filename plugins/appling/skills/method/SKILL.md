@@ -15,7 +15,7 @@ The loop has three steps, each with its own command:
 | 2. Save what works | `/appling:save <feature> [skill-name]` | Turn a feature whose latest try passed into a skill card with its code, test, proof and lessons |
 | 3. Explore | `/appling:evolve <feature>` and `/appling:practice` | Try other versions of a feature and keep the best; pick what to learn next |
 
-`/appling:setup` prepares a project, `/appling:import` starts from an app you already have, `/appling:stack` adds the backend and accounts (Supabase, a Cloudflare Worker, GitHub, the Apple Developer account), `/appling:deploy` puts the tested backend online, `/appling:library` lists the skills, and `/appling:graph` draws what has been learned.
+`/appling:setup` prepares a project, `/appling:import` starts from an app you already have, `/appling:design` reviews screens against Apple's design rules, `/appling:stack` adds the backend and accounts (Supabase, a Cloudflare Worker, GitHub, the Apple Developer account), `/appling:deploy` puts the tested backend online, `/appling:library` lists the skills, and `/appling:graph` draws what has been learned.
 
 ## Rules that always apply
 
@@ -24,6 +24,7 @@ The loop has three steps, each with its own command:
 - **Every try is recorded.** Run tests with `appling-try <feature>`, never with bare `xcodebuild test`, so the try is saved in `.appling/traces/<feature>/`. After each try, write what you changed and why in that try's `notes.md`.
 - **Look as well as test.** Save screens with `appling-shot <feature> <label>` (add `--launch` to open the app first) and read them. The xcodebuild MCP tools (server `plugin:appling:xcodebuild`) are optional extras for tapping through the app.
 - **Only tested work becomes a skill.** `appling-promote` refuses features whose latest try failed or ran no tests. Don't work around it.
+- **Design is checked, not hoped for.** Every screen's UI test runs Apple's accessibility audit (`applingAudit`) and saves light, dark and largest-text screenshots (`applingDesignShots`). Build to the `design` skill's checklist from the Human Interface Guidelines; the user judges how it looks.
 - **Backends are tested locally first.** Database changes are migrations with pgTAP tests (row level security on every table, and a test that people only see their own rows). Server routes have tests that run in the Workers runtime. Record them with `appling-check <feature> db|server`, and run UI tests against the local backend with `appling-try <feature> --with-backend`.
 - **Nothing goes online without a yes.** Creating repos or projects, `supabase db push`, `wrangler deploy`, Apple account changes and anything that costs money: say what it changes, ask, then do it. Prefer a command or file, then a connector, then the browser.
 - **Keys stay out.** The user types passwords, secret keys and codes themselves. Secrets live in `.dev.vars` locally and in the provider's secret store online, never in code, git, a trace or a skill; `appling-promote --finish` refuses a skill that holds one.

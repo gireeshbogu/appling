@@ -66,7 +66,7 @@ nav .links a:hover{color:var(--ink)}
 <h1>Every app you ship teaches the next one.</h1>
 <p class="lede">AI models have no memory of their own. Tools like Claude now add memory, but it keeps notes. Appling keeps proof: the plan, the code that passed its test and the lessons, reused in your next app.</p>
 <div class="cta"><a class="pill" href="#try">Install Appling</a><a class="ghost2" href="https://github.com/gireeshbogu/appling" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>&nbsp;View on GitHub</a></div>
-<p class="meta">Free and open source · Claude Code plugin for Mac · Version 0.4</p>
+<p class="meta">Free and open source · Claude Code plugin for Mac · Version 0.5</p>
 </header>
 
 <style>
@@ -752,6 +752,7 @@ else{new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)loop(
 <div><code>/appling:import</code><span>Find skills already in that app</span></div>
 <div><code>/appling:feature <i>what it does</i></code><span>Build one feature, with a test</span></div>
 <div><code>/appling:save <i>feature</i></code><span>Keep a passing feature as a skill</span></div>
+<div><code>/appling:design</code><span>Check screens against Apple's design rules</span></div>
 <div><code>/appling:stack <i>parts</i></code><span>Add Supabase, a Cloudflare Worker, GitHub, Apple signing or Google sign-in</span></div>
 <div><code>/appling:deploy</code><span>Put the tested backend online, after you say yes</span></div>
 <div><code>/appling:evolve <i>feature</i></code><span>Try better versions and keep the best</span></div>
@@ -784,6 +785,7 @@ else{new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)loop(
 <ul class="tips">
 <li><b>One feature at a time</b>Small features pass sooner and make better skills: "add a Share button", not "build the photo editor".</li>
 <li><b>All your apps share one library</b>Skills live in <code>~/.appling/library</code>; each app's tries in its <code>.appling</code> folder.</li>
+<li><b>Design is checked too</b>Every screen passes Apple's accessibility audit and is saved in light, dark and the largest text size, for you to judge.</li>
 <li><b>The Simulator can't test everything</b>The camera, Face ID and Apple Pay are faked in tests. Check them on your iPhone.</li>
 <li><b>Fewer questions</b>Appling's own commands run without asking. Code changes, online steps and deploys still ask.</li>
 </ul></div>
@@ -816,6 +818,7 @@ else{new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)loop(
 <details><summary>Can't I just write my own skill files?</summary><div class="fa"><p>You can, but hand-written skills describe code without proving it. Appling's come from real builds: a passing test, the lessons, and new versions only when they pass the same test.</p></div></details>
 <details><summary>Can it learn from my past chats?</summary><div class="fa"><p>Yes, if you agree. <code>/appling:import</code> reads your Claude Code history on this Mac, or a Claude data export. What it finds stays a candidate until a test proves it.</p></div></details>
 <details><summary>Does it handle the backend too?</summary><div class="fa"><p>Yes, since 0.4. <code>/appling:stack</code> sets up Supabase, a Cloudflare Worker, GitHub, your Apple Developer account and Sign in with Google, and saves the setup as a skill. Everything is tested on your Mac first, nothing goes online without your yes, and you type your own keys. Real sign-in, speed and costs can only be checked online.</p></div></details>
+<details><summary>Does it follow Apple's design guidelines?</summary><div class="fa"><p>Yes, as far as a test can prove. Every screen runs Apple's accessibility audit (labels, tap targets, contrast, text size) and is saved in light mode, dark mode and the largest text size. The agent builds to a checklist from Apple's Human Interface Guidelines: system controls, SF Symbols, text styles and semantic colours. Whether it's beautiful is still your call.</p></div></details>
 <details><summary>Is it fully autonomous?</summary><div class="fa"><p>No. You decide what to build, confirm what "done" means, judge how it looks and approve what ships. After 5 failed tries, it stops and asks.</p></div></details>
 <details><summary>Do I need an API key?</summary><div class="fa"><p>No. It runs on your Claude account. You need a Mac with Xcode and Claude Code.</p></div></details>
 <details><summary>What can't the Simulator test?</summary><div class="fa"><p>The real Apple Pay sheet, Face ID, the camera, Back Tap and health sensors. Tests use stand-ins, and skills say "simulator-tested" until you check them on an iPhone.</p></div></details>

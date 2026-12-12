@@ -24,7 +24,7 @@ If the output says the app was made in a new subfolder, tell the user to start C
 
 ## 2. Prove it builds
 
-Run `appling-try setup-check`. The first build takes a few minutes. If it fails, read the trace's `build.log` and `result.json`, explain the cause in one line, fix it, and run it again. Don't edit `project.pbxproj` by hand unless the error points to it.
+Run `appling-try setup-check`. The first build takes a few minutes. It runs two tests: the app launches, and its first screen passes Apple's accessibility audit, with screenshots in light mode, dark mode and the largest text size. If only the design test fails, read the audit's message, fix the first screen and run it again. If it fails, read the trace's `build.log` and `result.json`, explain the cause in one line, fix it, and run it again. Don't edit `project.pbxproj` by hand unless the error points to it.
 
 ## 3. Hand over
 

@@ -20,7 +20,7 @@ A Claude Code plugin that makes an AI coding agent better at building iPhone app
 - Install: `claude plugin marketplace add gireeshbogu/appling`, then `claude plugin install appling@appling`. Update: `claude plugin update appling@appling`.
 - Team waitlist: GitHub issue form `.github/ISSUE_TEMPLATE/teams-waitlist.yml`. Sign-ups are public issues labelled `teams-waitlist`.
 
-## Commands (plugin 0.4.1)
+## Commands (plugin 0.5.0)
 
 | Command | What it does |
 |---|---|
@@ -30,6 +30,7 @@ A Claude Code plugin that makes an AI coding agent better at building iPhone app
 | `/appling:feature <sentence>` | Confirm checks, then build with a test, recording every try (up to 5) |
 | `/appling:save <feature> <skill>` | Keep a passing feature as a skill, reviewed by the `skill-judge` agent |
 | `/appling:evolve`, `/appling:practice`, `/appling:library`, `/appling:graph` | Improve, learn next, search, see the map (`~/.appling/graph.html`) |
+| `/appling:design [screen]` | Apple's accessibility audit and light/dark/largest-text screenshots for each screen, against a checklist from the Human Interface Guidelines |
 | `/appling:stack <parts>` | Add `supabase`, `cloudflare`, `github`, `apple`, `google`: files first, proven locally, then connected online step by step with the user's OK |
 | `/appling:deploy [part]` | Check, show what will change, ask, deploy (`supabase db push`, `wrangler deploy`), check online |
 
@@ -64,6 +65,17 @@ Setup: the owner's MacBook Pro, macOS 26.6.1, Xcode 26.6, Claude Code 2.1.126 (S
 - Reading signing teams from the Apple Development certificate (`security` and `openssl`).
 
 **Next step (owner's call, 11 Dec):** skip the new-user test, since the owner is the user. Test 0.4.0 on the Mac: a new app with `/appling:new`, then `/appling:stack supabase cloudflare github apple`, then one full-stack feature saved as a skill.
+
+## Design (0.5.0, 12 Dec 2026)
+
+The owner asked whether Appling uses Apple's design resources (developer.apple.com/design). It didn't, beyond accessibility identifiers for tests. 0.5.0 adds design as proof:
+- `templates/new-app/__NAME__UITests/ApplingDesign.swift`: `applingAudit(app)` wraps XCTest's `performAccessibilityAudit(for: .all)` (iOS 17+); `applingDesignShots(name) { goTo }` relaunches with `-appling-appearance light|dark` and `-appling-text largest` and attaches three screenshots (`design-<name>-<look>`).
+- `templates/new-app/__NAME__/ApplingDesignOverrides.swift`: `.applingDesignOverrides()` on the root view reads those launch arguments from UserDefaults (preferredColorScheme, dynamicTypeSize accessibility5).
+- The template's UI tests gain `testFirstScreenDesign`, so `setup-check` proves both files compile and the first screen passes the audit.
+- `skills/design/SKILL.md` (model-invoked and `/appling:design`): the tools, how every feature test uses them, a checklist from the HIG (system controls and Liquid Glass, SF Symbols, text styles, semantic colours, 44 pt, accessibility, states, Icon Composer), and the review flow for existing apps.
+- feature, new, setup, method and skill-judge use it; promote copies screenshots from the latest app try (it used the latest try, which could be a backend check) and keeps up to 18.
+
+**Not tested:** the Swift files have not been compiled (no Swift toolchain in the cloud session). First Mac test: `/appling:new` and check `testFirstScreenDesign` passes, then the screenshots in the try's `attachments/`.
 
 ## Backend and accounts (0.4.0, 11 Dec 2026)
 

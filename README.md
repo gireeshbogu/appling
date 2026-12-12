@@ -12,7 +12,9 @@ AI models have no memory of their own. Tools like Claude now add memory, but it 
 - **3. Explore.** The agent tries better versions of a skill against the same test and keeps the winner, and suggests new features to learn.
 - **Full stack.** Apps need more than screens. `/appling:stack` adds the backend and accounts (Supabase, a Cloudflare Worker, GitHub, your Apple Developer account and Sign in with Google), tests them on local copies first, and learns the setup as a skill too.
 
-Version 0.4 is an early release for testing. Please [open an issue](https://github.com/gireeshbogu/appling/issues) with anything that breaks on your Mac.
+- **Design you can prove.** Every screen's test runs Apple's accessibility audit and saves light, dark and largest-text screenshots, and the agent builds to a checklist from Apple's Human Interface Guidelines.
+
+Version 0.5 is an early release for testing. Please [open an issue](https://github.com/gireeshbogu/appling/issues) with anything that breaks on your Mac.
 
 ---
 
@@ -25,6 +27,7 @@ Version 0.4 is an early release for testing. Please [open an issue](https://gith
 - [Build, save and improve a feature](#build-save-and-improve-a-feature)
 - [See what it learned](#see-what-it-learned)
 - [Backend and accounts](#backend-and-accounts)
+- [Design](#design)
 - [All commands](#all-commands)
 - [Where things are saved](#where-things-are-saved)
 - [Updating](#updating)
@@ -175,6 +178,17 @@ It also adds `Backend.swift` to the app, with the local and deployed addresses.
 
 **Setup skills.** What it learns while setting up (the steps, which tool did each one, what went wrong) is saved as a setup skill, so your next app's setup takes minutes. No skill keeps keys, passwords, project refs or account IDs: `appling-promote --finish` refuses one that does.
 
+## Design
+
+Tests can prove a screen is usable; you judge if it's beautiful. Apps made with `/appling:new` include two small files:
+
+- `ApplingDesign.swift` (UI tests): `try applingAudit(app)` runs Apple's accessibility audit on the screen (missing labels, small tap targets, low contrast, cut-off text, text that doesn't grow), and `applingDesignShots("screen")` saves it in light mode, dark mode and the largest text size.
+- `ApplingDesignOverrides.swift` (app): lets those screenshots switch appearance and text size with launch arguments. It does nothing in normal use.
+
+Every feature with a screen runs both, so a feature isn't done until the audit passes. The agent builds to a short checklist from Apple's Human Interface Guidelines: system controls (which pick up Liquid Glass on iOS 26), SF Symbols, text styles, semantic colours, 44-point tap targets, empty and error states.
+
+`/appling:design` reviews an existing app: it adds the two files if needed, writes a design test for each main screen, runs it, and lists what to fix, worst first.
+
 ## All commands
 
 | Command | What it does |
@@ -188,6 +202,7 @@ It also adds `Backend.swift` to the app, with the local and deployed addresses.
 | `/appling:practice [area]` | Suggest what to learn next and write the specs |
 | `/appling:library [words]` | Search and read your skills |
 | `/appling:graph` | Open the map of everything learned |
+| `/appling:design [screen]` | Check screens with Apple's accessibility audit and light, dark and largest-text screenshots, against a checklist from Apple's design guidelines |
 | `/appling:stack <parts>` | Add Supabase, a Cloudflare Worker, GitHub, the Apple Developer account or Sign in with Google, prove them locally, then connect them |
 | `/appling:deploy [part]` | Check, show what will change, ask, then deploy the backend and check it online |
 

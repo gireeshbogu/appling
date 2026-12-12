@@ -38,6 +38,7 @@ If nothing fits, say so; this feature may become a new skill.
 
 - Add a UI test class to the UI test target, e.g. `ApplePayCheckoutUITests`. Each acceptance check becomes a test or an assertion.
 - Give every element the test touches an `.accessibilityIdentifier(...)`.
+- **Design checks:** after the test reaches the feature's screen and checks what it does, add `try applingAudit(app)` and `applingDesignShots("<screen>") { app in ... }` (see the `design` skill, which also has the checklist from Apple's Human Interface Guidelines to build to). A feature with a screen isn't done until Apple's accessibility audit passes.
 - Wait with `waitForExistence(timeout:)`, never `sleep`.
 - **System UI that a UI test can't reliably drive**: the Apple Pay sheet, Face ID prompts, camera and real sensors. Put each behind a small protocol and use a fake when the app is launched with a launch argument such as `-appling-uitest`. The test then checks the app's own behaviour around the system UI. Record in the spec that a real-iPhone check is still needed.
 - **Permission alerts**: handle them with `addUIInterruptionMonitor`, or pre-grant with `xcrun simctl privacy booted grant <service> <bundle id>` before the try.
@@ -77,7 +78,7 @@ If it still fails after 5 tries, stop. Tell the user what you tried, what you th
 
 ## 6. Look at it
 
-After the test passes, look at it as a person would. The test's own screenshots are in the try's `attachments/` folder. Save more with `appling-shot <slug> <label> --launch`, such as `appling-shot apple-pay-checkout start-screen --launch`, and read the PNG it prints. If the xcodebuild MCP tools are available, walk the flow with them too. Check layout, spacing, text that doesn't fit, dark mode and Dynamic Type. If something looks wrong, fix it and run `appling-try` again so the passing try matches the final code.
+After the test passes, look at it as a person would. The test's own screenshots are in the try's `attachments/` folder. Save more with `appling-shot <slug> <label> --launch`, such as `appling-shot apple-pay-checkout start-screen --launch`, and read the PNG it prints. If the xcodebuild MCP tools are available, walk the flow with them too. The design screenshots show the screen in light mode, dark mode and the largest text size: check each against the `design` skill's checklist (system controls, SF Symbols, text styles, semantic colours, 44-point targets, empty and error states). If something looks wrong, fix it and run `appling-try` again so the passing try matches the final code. Then ask the user to look: only they can say it looks right.
 
 ## 7. Report
 

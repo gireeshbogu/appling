@@ -1,9 +1,9 @@
 {
   "name": "appling",
   "displayName": "Appling",
-  "version": "0.4.1",
-  "description": "An ASPIRE-style learning loop for iPhone apps, full stack: build each feature in the iPhone Simulator, and its Supabase and Cloudflare backend on local copies, recording every try; save what passes as reusable skills, set up GitHub, Apple signing and Google sign-in, and deploy only after you say yes.",
+  "version": "0.5.0",
+  "description": "An ASPIRE-style learning loop for iPhone apps, full stack: build each feature in the iPhone Simulator, and its Supabase and Cloudflare backend on local copies, recording every try; check every screen against Apple's design rules, save what passes as reusable skills, set up GitHub, Apple signing and Google sign-in, and deploy only after you say yes.",
   "author": { "name": "Appling" },
   "license": "Apache-2.0",
-  "keywords": ["ios", "swiftui", "xcode", "simulator", "skills", "testing", "supabase", "cloudflare", "github"]
+  "keywords": ["ios", "swiftui", "xcode", "simulator", "skills", "testing", "supabase", "cloudflare", "github", "accessibility", "design"]
 }
