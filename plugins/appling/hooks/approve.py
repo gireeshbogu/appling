@@ -15,6 +15,8 @@ Approves only Appling's own work, so a user isn't asked a dozen times on the fir
     xcrun simctl list, xcrun xcresulttool get, optionally piped into grep, head, tail or wc
   - reading Appling's own files (the plugin folder and ~/.appling)
   - writing skills into the library (~/.appling/library)
+  - writing code in autopilot's own practice apps (~/.appling/autopilot/apps), never the user's apps
+  - appling-autopilot, except schedule and unschedule, which always ask
 Anything else gets no answer from this hook, so Claude Code asks as usual.
 Set APPLING_NO_AUTO_APPROVE=1 to turn it off.
 """
@@ -26,9 +28,10 @@ import sys
 
 APPLING_CMDS = {"appling-doctor", "appling-try", "appling-shot", "appling-log", "appling-library",
                 "appling-promote", "appling-graph", "appling-import", "appling-allow", "appling-new",
-                "appling-check"}
+                "appling-check", "appling-autopilot"}
 PIPE_OK = {"grep", "head", "tail", "wc"}
 UNSAFE = re.compile(r"[;&`<>\n\r]|\$\(|\|\|")
+PRACTICE = False  # set by bash_ok(..., practice=True), only inside autopilot's practice apps
 PLUGIN_ROOT = os.environ.get("CLAUDE_PLUGIN_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -56,10 +59,14 @@ def first_segment_ok(words):
         return False  # reading past sessions or a chat export always asks the user
     if cmd == "appling-check" and any(w in ("signing", "--reset") for w in words[1:]):
         return False  # changes the Apple account, or deletes local data: always asks
+    if cmd == "appling-autopilot" and len(words) > 1 and words[1] in ("schedule", "unschedule"):
+        return False  # changes when things run on the Mac: always asks
     if cmd == "appling-promote" and "--finish" in words[1:]:
         return False  # the person sees the skill go into the library
     if cmd in APPLING_CMDS:
         return True
+    if cmd == "appling-stack" and PRACTICE:
+        return True  # adding backend files to Appling's own practice app, never the user's
     if cmd == "xcodebuild" and len(words) > 1 and words[1] in ("-list", "-showBuildSettings", "-version"):
         return True
     if cmd == "xcrun" and words[1:3] == ["simctl", "list"]:
@@ -69,7 +76,14 @@ def first_segment_ok(words):
     return False
 
 
-def bash_ok(command):
+def in_practice_app(cwd, home):
+    return under(cwd, [os.path.join(home, "autopilot", "apps")])
+
+
+def bash_ok(command, practice=False):
+    """practice=True: also allow adding backend files with appling-stack, only inside autopilot's practice apps."""
+    global PRACTICE
+    PRACTICE = practice
     c = command.strip()
     c = re.sub(r"\s+2>&1\s*$", "", c)
     c = re.sub(r"\s+2>/dev/null", "", c)
@@ -123,14 +137,17 @@ def main():
     plugin_root = PLUGIN_ROOT
     home = os.environ.get("APPLING_HOME") or "~/.appling"
     if tool == "Bash":
-        if bash_ok(inp.get("command", "")):
+        cmd = inp.get("command", "")
+        if bash_ok(cmd):
             approve("its own command")
+        elif in_practice_app(data.get("cwd"), home) and bash_ok(cmd, practice=True):
+            approve("its own command, in an autopilot practice app")
     elif tool in ("Read", "Glob", "Grep"):
         path = inp.get("file_path") or inp.get("path")
         if under(path, [plugin_root, home]):
             approve("reading its own files")
     elif tool in ("Edit", "Write", "MultiEdit"):
-        if under(inp.get("file_path"), [os.path.join(home, "library")]):
+        if under(inp.get("file_path"), [os.path.join(home, "library"), os.path.join(home, "autopilot", "apps")]):
             approve("writing to your skill library")
 
 

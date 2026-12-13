@@ -8,7 +8,7 @@ A Claude Code plugin that makes an AI coding agent better at building iPhone app
 
 - **The loop:** the developer describes a feature and confirms its acceptance checks. The agent builds it in the iPhone Simulator with a UI test and records every try (screens, logs, errors, notes). What passes is saved as a **skill** shared by all the developer's apps. `/appling:evolve` tries better versions against the same test, and `/appling:practice` suggests new features to learn.
 - **Positioning:** "notes vs proof". The models are stateless (each session starts from zero); Claude and Codex add memory on top, which brings back notes. Appling keeps proven skills, not notes: working code, the test that proves it, and the record of every try. It runs on top of Claude Code; it doesn't replace it.
-- **Inspiration:** ASPIRE (Advanced Self-Practice and Iterative Refinement), adapted from tasks to iPhone features.
+- **Inspiration:** NVIDIA's ASPIRE (Agentic Skill Programming through Iterative Robot Exploration): a growing skill library, refined from execution feedback, with evolutionary search. Appling adapts it from robot tasks to iPhone features.
 - **Developer's role:** decides what to build, confirms what "done" means, judges how it looks, approves what ships. The agent stops and asks after 5 failed tries.
 - **Full stack (0.4.0):** the owner spends most app time on the backend, so Appling now covers the owner's own stack: Xcode, the Apple Developer account, GitHub, Supabase, Cloudflare and Sign in with Google. Backends are proven on local copies first; anything online asks first.
 
@@ -20,7 +20,7 @@ A Claude Code plugin that makes an AI coding agent better at building iPhone app
 - Install: `claude plugin marketplace add gireeshbogu/appling`, then `claude plugin install appling@appling`. Update: `claude plugin update appling@appling`.
 - Team waitlist: GitHub issue form `.github/ISSUE_TEMPLATE/teams-waitlist.yml`. Sign-ups are public issues labelled `teams-waitlist`.
 
-## Commands (plugin 0.5.0)
+## Commands (plugin 0.6.0)
 
 | Command | What it does |
 |---|---|
@@ -30,6 +30,7 @@ A Claude Code plugin that makes an AI coding agent better at building iPhone app
 | `/appling:feature <sentence>` | Confirm checks, then build with a test, recording every try (up to 5) |
 | `/appling:save <feature> <skill>` | Keep a passing feature as a skill, reviewed by the `skill-judge` agent |
 | `/appling:evolve`, `/appling:practice`, `/appling:library`, `/appling:graph` | Improve, learn next, search, see the map (`~/.appling/graph.html`) |
+| `/appling:autopilot [setup\|run\|review\|focus\|stop]` | Practise on its own inside a time box (default 60 min, 30 tries) in practice apps, then a digest; the user keeps or skips each new skill |
 | `/appling:design [screen]` | Apple's accessibility audit and light/dark/largest-text screenshots for each screen, against a checklist from the Human Interface Guidelines |
 | `/appling:stack <parts>` | Add `supabase`, `cloudflare`, `github`, `apple`, `google`: files first, proven locally, then connected online step by step with the user's OK |
 | `/appling:deploy [part]` | Check, show what will change, ask, deploy (`supabase db push`, `wrangler deploy`), check online |
@@ -65,6 +66,19 @@ Setup: the owner's MacBook Pro, macOS 26.6.1, Xcode 26.6, Claude Code 2.1.126 (S
 - Reading signing teams from the Apple Development certificate (`security` and `openssl`).
 
 **Next step (owner's call, 11 Dec):** skip the new-user test, since the owner is the user. Test 0.4.0 on the Mac: a new app with `/appling:new`, then `/appling:stack supabase cloudflare github apple`, then one full-stack feature saved as a skill.
+
+## Autopilot (0.6.0, 13 Dec 2026)
+
+The owner wants the library to grow without building apps ("user should do less work"). Discussed first: a self-evolving *model* isn't possible with Claude (closed weights) and fully hands-off fails without a trusted evaluator (Darwin Gödel Machine, AlphaEvolve, and NVIDIA's ASPIRE all evolve code or skills against tests; ASPIRE's README calls training "skill refinement instead of gradient descent"). Note: ASPIRE stands for Agentic Skill Programming through Iterative Robot Exploration, not "Advanced Self-Practice..." as written above.
+
+How it works:
+- `templates/catalog/features.tsv` (67 features: group, simulator yes/partly/device, backend, core, prerequisites, and a fixed **proof** sentence the test must give) and `app-types.tsv` (29 app types with the words people use and their feature bundles).
+- `lib/autopilot.py` via `bin/appling-autopilot`: catalog (also matches free words to app types), focus (`~/.appling/autopilot/focus.json`, with a skip list), plan (prerequisites first; score = app types needing it, core, simulator-testable; device-only features skipped; a combine task per chosen app type; every fourth task evolves a weak skill or re-checks one older than 30 days), start/time/next/done/digest (runs in `runs/<stamp>/`), review/skip, status, schedule/unschedule (a launchd plist running `claude -p "<autopilot prompt>" --max-turns N` in `~/.appling/autopilot`).
+- The time box is enforced: `appling_autopilot_guard` in `appling-try` and `appling-check` counts tries and refuses when time or tries run out, only inside `~/.appling/autopilot/apps/`.
+- The hook approves `appling-autopilot` (not schedule/unschedule), edits under `~/.appling/autopilot/apps/`, and `appling-stack` only when the session's cwd is inside a practice app.
+- Skills from autopilot stay `.pending` with `catalog:` and `apps: Practice: ...` until the user keeps them (`appling-promote --finish`) or skips them (moved to `autopilot/skipped/`, never relearned unless `--unskip`).
+
+Tested in the cloud session: catalog integrity, matching, focus and plan, start, the guard (2 tries allowed, the third refused; normal apps never blocked), done, digest, review, skip (and that skips stick), schedule plist (valid, weekends), status, unschedule, hook cases. **Not tested:** a real run on the Mac (the agent following the skill end to end), launchd loading, `claude -p` running the skill headless, the notification.
 
 ## Design (0.5.0, 12 Dec 2026)
 

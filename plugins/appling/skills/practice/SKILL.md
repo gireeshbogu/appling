@@ -9,11 +9,11 @@ disable-model-invocation: true
 
 Focus area, if given: **$ARGUMENTS**
 
-1. Run `appling-library` to see every skill, its version, status and apps.
+1. Run `appling-library` to see every skill, its version, status and apps, and `appling-autopilot catalog --features` for the features Appling knows (each with the proof its test must give).
 2. Look for gaps and weak spots:
-   - common iPhone features with no skill yet, such as Sign in with Apple, Face ID lock, Apple Pay, Live Activities, widgets, push notifications, App Intents and Siri, Spotlight, HealthKit, maps and location, camera, photo picker, on-device ML, iCloud sync, offline mode, accessibility, localization, and the App Store kit
+   - catalog features with no skill yet, especially those the user's kinds of apps need (`appling-autopilot catalog <words>` matches app types)
    - skills used by only one app (less proven)
    - skills that are only `simulator-tested`
 3. Suggest **3 to 5 features to practise**, ordered so each builds on the one before (sign-in before sync, for example). For each, give one line: what it is, why now, and which existing skills it would reuse.
-4. When the user picks some, write a spec for each in `.appling/features/<slug>.md` from `${CLAUDE_PLUGIN_ROOT}/templates/feature-spec.md`, with clear acceptance checks.
-5. Tell the user to build them one at a time with `/appling:feature <slug>`, in a real app or in a small practice app made just for learning.
+4. When the user picks some, write a spec for each in `.appling/features/<slug>.md` from `${CLAUDE_PLUGIN_ROOT}/templates/feature-spec.md`. Start the acceptance checks from the catalog's proof sentence, and confirm them with the user.
+5. Tell the user to build them one at a time with `/appling:feature <slug>`, in a real app or a small practice app. To let Appling practise on its own inside a time box, suggest `/appling:autopilot`.

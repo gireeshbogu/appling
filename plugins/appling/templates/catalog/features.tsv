@@ -1,0 +1,72 @@
+# Appling's feature catalog. One feature per line, tab-separated:
+# id	group	name	simulator	backend	core	needs	proof
+# simulator: yes (fully testable), partly (system UI faked under -appling-uitest), device (needs a real iPhone; autopilot skips it)
+# backend: yes if it needs the local Supabase or Worker. core: yes if nearly every app needs it.
+# needs: features to learn first (space-separated ids, or -). proof: what the test must prove, written here so the agent can't lower the bar.
+onboarding	Basics	Onboarding	yes	no	yes	-	The first launch shows 2-4 intro pages, Skip and Continue reach the main screen, and the next launch goes straight there.
+empty-error-states	Basics	Empty and error states	yes	no	yes	-	With no data the screen shows a friendly empty state with an action; a failed load shows a plain-words error with Try again that recovers.
+settings	Basics	Settings screen	yes	no	yes	-	Settings lists the app's options; changing one is kept after the app relaunches.
+localization	Basics	Other languages	yes	no	no	-	Launched in a second language, every visible string is translated and nothing is cut off.
+app-store-kit	Basics	App Store kit	yes	no	yes	-	Screenshots for the required iPhone sizes are generated from UI tests, and the listing, privacy answers and review notes are written in fastlane-style text files.
+tipkit	iPhone extras	Tips (TipKit)	yes	no	no	-	A tip appears the first time a feature is shown, closes when dismissed, and doesn't come back.
+sign-in-apple	Accounts	Sign in with Apple	partly	yes	yes	auth-rls	Tapping Sign in with Apple (faked under -appling-uitest) signs in through Supabase and shows the person's name; Sign out returns to the welcome screen.
+google-sign-in	Accounts	Sign in with Google	partly	yes	no	auth-rls	Tapping Sign in with Google (faked under -appling-uitest) signs in through Supabase and shows the person's email; Sign out returns to the welcome screen.
+email-link-sign-in	Accounts	Email link sign-in	yes	yes	no	auth-rls	Entering an email sends a sign-in link (caught by the local Supabase mail inbox); opening it signs the person in.
+passkeys	Accounts	Passkeys	partly	yes	no	auth-rls	Creating and using a passkey (faked under -appling-uitest) signs in and shows the account; the server side is covered by its own test.
+face-id-lock	Accounts	Face ID lock	partly	no	no	-	With the lock on, the app opens to a locked screen; a successful Face ID (faked under -appling-uitest) unlocks it and a failure keeps it locked.
+profile	Accounts	Profile	yes	yes	no	auth-rls	The signed-in person edits their name and photo; the change is saved to Supabase and shown after relaunch; another person can't read it.
+delete-account	Accounts	Delete account	yes	yes	yes	auth-rls	Delete account asks to confirm, removes the person's rows and sign-in from Supabase, and returns to the welcome screen.
+local-storage	Data	Saving on the phone (SwiftData)	yes	no	yes	-	Items added are still there after the app relaunches; deleting one removes it for good.
+supabase-sync	Data	Sync with Supabase	yes	yes	yes	auth-rls local-storage	An item added on one device appears for the same person on a second simulated device, and never for another person.
+offline-first	Data	Working offline	yes	yes	no	supabase-sync	With the network off, items can still be added and edited; when it's back they sync without duplicates.
+icloud-sync	Data	iCloud sync	partly	no	no	local-storage	Items are stored with CloudKit and the app shows a clear message when iCloud isn't signed in.
+search	Data	Search	yes	no	yes	local-storage	Typing in the search field narrows the list as you type; no results shows an empty state; clearing restores the full list.
+import-export	Data	Import and export	yes	no	no	local-storage	Export produces a CSV or PDF with every item; importing that file back recreates the items.
+share-sheet	Data	Share sheet	partly	no	no	-	Tapping Share opens the share sheet with the item's text or image (the sheet itself is faked in UI tests).
+subscriptions-paywall	Money	Subscriptions and paywall	yes	no	yes	-	With a StoreKit test configuration, the paywall shows the plans, buying one unlocks the paid feature, and cancelling keeps it locked.
+one-time-purchase	Money	One-time purchase	yes	no	no	-	With a StoreKit test configuration, buying the item unlocks it and the unlock survives a relaunch.
+restore-purchases	Money	Restore purchases	yes	no	no	subscriptions-paywall	After reinstalling, Restore purchases brings back what was bought in the StoreKit test session.
+apple-pay	Money	Apple Pay	partly	no	no	-	Tapping the Apple Pay button (sheet faked under -appling-uitest) completes the order and shows the Done screen.
+card-payments	Money	Card payments through the server	partly	yes	no	server-routes	The Worker creates a payment with a fake payment provider in tests; the app shows success and failure correctly. Real keys are never used.
+reminders	Notifications	Reminders (local notifications)	yes	no	yes	-	Setting a reminder schedules a notification at the right time; turning it off removes it; the app asks for permission once.
+push-notifications	Notifications	Push notifications	partly	yes	no	server-routes	The app registers for push; a test push sent to the Simulator opens the right screen when tapped.
+live-activities	Notifications	Live Activities	yes	no	no	-	Starting the activity shows it on the Lock Screen; updates change its text; ending it removes it.
+dynamic-island	Notifications	Dynamic Island	yes	no	no	live-activities	On an iPhone with a Dynamic Island, the activity shows compact and expanded views with the right content.
+widgets	iPhone extras	Home and Lock Screen widgets	partly	no	yes	local-storage	The widget shows the app's latest data in every supported size, and tapping it opens the matching screen.
+app-intents	iPhone extras	Siri and Shortcuts (App Intents)	partly	no	no	-	The app's main action runs as an App Intent with parameters, from a test, and returns the right result.
+spotlight	iPhone extras	Spotlight	partly	no	no	local-storage	Saved items are indexed; opening one from a Spotlight result shows that item.
+control-center	iPhone extras	Control Center control	partly	no	no	app-intents	The control toggles the app's state and the app reflects the change.
+focus-filters	iPhone extras	Focus filters	partly	no	no	app-intents	With the Focus filter on, the app shows only the chosen items.
+deep-links	iPhone extras	Deep links	yes	no	yes	-	Opening the app's link for an item launches straight to that item; a broken link shows a friendly error.
+camera	Media	Camera	device	no	no	-	The camera captures a photo and saves it (needs a real iPhone; UI tests use a sample image).
+photo-picker	Media	Photo picker	partly	no	no	-	Choosing a photo (picker faked with a sample image under -appling-uitest) shows it in the app.
+video-player	Media	Video player	yes	no	no	-	A bundled sample video plays, pauses and seeks; leaving the screen stops it.
+background-audio	Media	Audio in the background	partly	no	no	-	Audio keeps playing when the app goes to the background, with Lock Screen controls showing the title.
+audio-recording	Media	Recording	partly	no	no	-	Recording asks for the microphone once, saves a clip and plays it back.
+document-scanner	Media	Document scanner	device	no	no	-	Scans a document into a PDF (needs a real iPhone; UI tests use a sample image).
+text-recognition	Media	Text from photos	yes	no	no	-	From a bundled sample photo, the app extracts its known text exactly.
+photo-filters	Media	Photo filters	yes	no	no	-	Applying a filter to a sample photo changes it, shown by an accessibility value; Reset returns the original.
+maps	Places	Maps	yes	no	no	-	The map shows the app's places as markers; tapping one opens its details.
+location	Places	Location	yes	no	no	-	With a simulated location, the app shows the right nearby place; denied permission shows how to turn it on.
+geofence-reminders	Places	Location reminders	partly	no	no	location reminders	Arriving at a saved place (simulated) triggers the reminder once.
+weather	Places	Weather	partly	yes	no	location	The app shows weather for a place from a fake weather source in tests; real keys stay on the server.
+healthkit	Health	HealthKit	partly	no	no	-	The app asks for Health permission once, writes a sample entry, and reads it back.
+workouts	Health	Workouts	partly	no	no	healthkit	A workout starts, shows time and distance from simulated data, and is saved to Health when finished.
+watch-companion	Health	Apple Watch companion	partly	no	no	-	The watch app shows today's data from the phone and a tap on the watch updates the phone.
+steps	Health	Steps and motion	device	no	no	healthkit	Shows today's steps from Motion (needs a real iPhone).
+haptics	Health	Haptics	device	no	no	-	Meaningful moments play a haptic (felt only on a real iPhone; the test checks the call is made).
+on-device-ai	AI	Apple's on-device model	partly	no	no	-	With Apple's on-device model (faked when unavailable), the app summarises a sample text and shows a clear message when the model isn't available.
+ai-via-worker	AI	AI through the server	yes	yes	no	server-routes	The app asks the Worker, the Worker calls a fake AI model in tests and returns the answer; no key is in the app.
+speech-to-text	AI	Speech to text	partly	no	no	-	A bundled sample recording is transcribed to its known words.
+translation	AI	Translation	partly	no	no	-	A sample sentence is translated with Apple's Translation framework, faked when unavailable.
+image-recognition	AI	Image recognition	yes	no	no	-	From bundled sample photos, the app labels each with its known category.
+invite-links	Social	Invite links	yes	yes	no	auth-rls deep-links	Creating an invite gives a link; opening it as a second person joins them to the shared space.
+comments	Social	Comments	yes	yes	no	auth-rls	Signed-in people add comments that others in the space see; only the author can delete theirs.
+live-chat	Social	Live chat	yes	yes	no	auth-rls	A message sent by one person appears for the other within seconds (Supabase Realtime), in order.
+report-block	Social	Report and block	yes	yes	no	comments	Reporting content records it for review; blocking a person hides everything from them.
+auth-rls	Backend	Sign-in with row rules	yes	yes	yes	-	Database tests prove each person reads and changes only their own rows, and people not signed in see nothing.
+file-storage	Backend	File storage	yes	yes	no	auth-rls	A signed-in person uploads a photo to Supabase Storage and sees it after relaunch; another person can't open it.
+server-routes	Backend	Server routes	yes	yes	no	-	A Worker route checks the person's Supabase token, validates input, and its tests cover success, no token and bad input.
+rate-limits	Backend	Rate limits	yes	yes	no	server-routes	Too many requests from one person get a clear "try again soon" answer; tests prove the limit and the reset.
+scheduled-jobs	Backend	Scheduled jobs	yes	yes	no	server-routes	A Worker scheduled job runs on its timer in tests and does its work once.
+send-email	Backend	Sending email	yes	yes	no	server-routes	The server sends a welcome email, caught by the local mail inbox in tests, with the right text.

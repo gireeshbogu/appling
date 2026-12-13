@@ -109,3 +109,15 @@ $(ls -d "$APPLING_DIR/traces/$1"/try-* 2>/dev/null | sort)
 EOF
   echo "$found"
 }
+
+# --- Autopilot (0.6.0) ---------------------------------------------------------------
+# Inside a practice app during an autopilot run: count this try, or stop when the time box
+# or the try limit is used up. Elsewhere it does nothing.
+appling_autopilot_guard() {
+  case "$1/" in
+    "$APPLING_HOME/autopilot/apps/"*) ;;
+    *) return 0 ;;
+  esac
+  [ -f "$APPLING_HOME/autopilot/active-run.json" ] || return 0
+  APPLING_HOME="$APPLING_HOME" python3 "$APPLING_PLUGIN_ROOT/lib/autopilot.py" guard || exit 3
+}

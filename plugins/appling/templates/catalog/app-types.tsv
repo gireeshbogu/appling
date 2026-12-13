@@ -1,0 +1,31 @@
+# Appling's app types. Each one is a bundle of features real apps of that kind combine. Tab-separated:
+# id	group	name	words people use	features (space-separated ids)
+habit-tracker	Personal	Habit tracker	habit streak routine goals daily	onboarding local-storage reminders widgets settings subscriptions-paywall empty-error-states app-store-kit live-activities search
+journal	Personal	Journal	journal diary private notes writing mood	onboarding face-id-lock local-storage search supabase-sync sign-in-apple reminders on-device-ai import-export settings app-store-kit
+todo	Personal	To-do list	todo tasks checklist planner productivity	local-storage reminders widgets app-intents search deep-links settings icloud-sync empty-error-states app-store-kit
+notes	Personal	Notes	notes writing ideas markdown	local-storage search icloud-sync share-sheet import-export spotlight widgets settings app-store-kit
+budget	Personal	Budget	budget money expenses spending finance	onboarding local-storage face-id-lock import-export widgets reminders subscriptions-paywall search settings app-store-kit
+mood	Personal	Mood tracker	mood feelings wellbeing check-in	onboarding local-storage reminders widgets healthkit settings empty-error-states app-store-kit
+run-tracker	Health	Run or workout tracker	run running jog workout fitness cycling gym	onboarding healthkit workouts maps location live-activities watch-companion background-audio subscriptions-paywall app-store-kit
+meditation	Health	Meditation and sleep	meditation calm sleep breathing mindfulness relax	onboarding background-audio reminders healthkit subscriptions-paywall widgets settings app-store-kit
+period-tracker	Health	Period tracker	period cycle fertility women health	onboarding face-id-lock local-storage reminders healthkit widgets settings app-store-kit
+water	Health	Water tracker	water hydration drink	local-storage reminders widgets healthkit app-intents settings app-store-kit
+recipes	Food	Recipes and meal plans	recipe cooking meal plan food kitchen	onboarding sign-in-apple supabase-sync search photo-picker subscriptions-paywall share-sheet widgets on-device-ai app-store-kit
+grocery	Food	Grocery list	grocery shopping list groceries	local-storage invite-links supabase-sync live-chat widgets app-intents search app-store-kit
+food-ordering	Food	Food ordering	food delivery order restaurant takeaway	onboarding sign-in-apple maps location apple-pay live-activities push-notifications auth-rls server-routes app-store-kit
+marketplace	Buying	Marketplace	marketplace buy sell shop store classifieds	onboarding sign-in-apple photo-picker file-storage search comments report-block card-payments push-notifications app-store-kit
+booking	Buying	Salon or restaurant booking	booking appointment reservation salon restaurant	onboarding sign-in-apple maps reminders push-notifications auth-rls server-routes send-email apple-pay app-store-kit
+tickets	Buying	Event tickets	events tickets concerts wallet	onboarding sign-in-apple search maps apple-pay push-notifications live-activities app-store-kit
+language	Learning	Language learning	language learn vocabulary speaking	onboarding speech-to-text translation reminders widgets subscriptions-paywall live-activities localization app-store-kit
+flashcards	Learning	Flashcards	flashcards study quiz exam memory	local-storage icloud-sync reminders widgets import-export on-device-ai search app-store-kit
+kids-learning	Learning	Kids' learning	kids children learning games school	onboarding local-storage background-audio subscriptions-paywall settings localization app-store-kit
+photo-editor	Media	Photo editor	photo editor filters camera picture	photo-picker photo-filters camera share-sheet subscriptions-paywall image-recognition app-store-kit
+podcasts	Media	Podcast player	podcast audio listen episodes	background-audio search local-storage push-notifications widgets app-intents subscriptions-paywall app-store-kit
+news	Media	News reader	news reader articles feed rss	onboarding search local-storage push-notifications widgets share-sheet ai-via-worker app-store-kit
+community	Social	Community feed	community social feed posts forum	onboarding sign-in-apple file-storage comments report-block push-notifications invite-links app-store-kit
+chat	Social	Chat	chat messaging messages talk	sign-in-apple live-chat push-notifications photo-picker report-block auth-rls app-store-kit
+ai-assistant	Social	AI assistant	ai assistant chatbot gpt helper	onboarding sign-in-apple ai-via-worker rate-limits subscriptions-paywall speech-to-text on-device-ai app-store-kit
+plant-care	Home	Plant care	plant garden watering	onboarding local-storage reminders image-recognition photo-picker widgets app-store-kit
+pet-care	Home	Pet care	pet dog cat vet	onboarding local-storage reminders photo-picker supabase-sync invite-links app-store-kit
+baby-tracker	Home	Baby tracker	baby newborn feeding sleep parents	onboarding local-storage invite-links supabase-sync reminders widgets live-activities app-store-kit
+travel	Home	Travel planner	travel trip itinerary holiday flights	onboarding sign-in-apple maps search offline-first apple-pay live-activities widgets app-store-kit

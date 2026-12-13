@@ -15,7 +15,7 @@ The loop has three steps, each with its own command:
 | 2. Save what works | `/appling:save <feature> [skill-name]` | Turn a feature whose latest try passed into a skill card with its code, test, proof and lessons |
 | 3. Explore | `/appling:evolve <feature>` and `/appling:practice` | Try other versions of a feature and keep the best; pick what to learn next |
 
-`/appling:setup` prepares a project, `/appling:import` starts from an app you already have, `/appling:design` reviews screens against Apple's design rules, `/appling:stack` adds the backend and accounts (Supabase, a Cloudflare Worker, GitHub, the Apple Developer account), `/appling:deploy` puts the tested backend online, `/appling:library` lists the skills, and `/appling:graph` draws what has been learned.
+`/appling:setup` prepares a project, `/appling:import` starts from an app you already have, `/appling:autopilot` practises on its own inside a time box and leaves a digest, `/appling:design` reviews screens against Apple's design rules, `/appling:stack` adds the backend and accounts (Supabase, a Cloudflare Worker, GitHub, the Apple Developer account), `/appling:deploy` puts the tested backend online, `/appling:library` lists the skills, and `/appling:graph` draws what has been learned.
 
 ## Rules that always apply
 
