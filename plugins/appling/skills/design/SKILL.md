@@ -47,6 +47,8 @@ Build to this, and check the screenshots against it.
 - Semantic colours (`.primary`, `.secondary`, `Color(.systemBackground)`, `.tint`), so dark mode works without extra code. One accent colour, set in the asset catalogue.
 - Colour is never the only way something is shown (add a symbol or words).
 - Grey text (`.secondary`, `.tertiary`) at small sizes can fail Apple's contrast audit ("Contrast nearly passed"), even though it's a system colour. Use it only for less important text, at `.body` size or larger, or use `.primary`. Learned on the first real Mac run of 0.5.
+- Buttons fail it too. In the Squish test (13 Dec), `.bordered` buttons with the default blue text on grey, and the default `.borderedProminent` (white on system blue, about 3.8:1), both failed at body size; making the label bold didn't help. `.bordered` with `.foregroundStyle(.primary)`, plus a `.tint(...)` for colour, passed.
+- At the largest text size, button rows must wrap or stack (for example `ViewThatFits` with an `HStack` and a `VStack`): labels breaking letter by letter is a failure, not cosmetic. The screenshot shows it even when the audit passes.
 - Check the dark-mode screenshot as carefully as the light one.
 
 **Touch and layout.**
