@@ -14,9 +14,7 @@ AI models have no memory of their own. Tools like Claude now add memory, but it 
 
 - **Design you can prove.** Every screen's test runs Apple's accessibility audit and saves light, dark and largest-text screenshots, and the agent builds to a checklist from Apple's Human Interface Guidelines.
 
-- **Practice while you're away.** `/appling:autopilot` learns the features your kind of apps need, in its own practice apps, inside a time box you set, and leaves a short digest. You keep or skip each new skill.
-
-Version 0.6 is an early release for testing. Please [open an issue](https://github.com/gireeshbogu/appling/issues) with anything that breaks on your Mac.
+Version 0.7 is an early release for testing. Please [open an issue](https://github.com/gireeshbogu/appling/issues) with anything that breaks on your Mac.
 
 ---
 
@@ -30,7 +28,6 @@ Version 0.6 is an early release for testing. Please [open an issue](https://gith
 - [See what it learned](#see-what-it-learned)
 - [Backend and accounts](#backend-and-accounts)
 - [Design](#design)
-- [Autopilot](#autopilot)
 - [All commands](#all-commands)
 - [Where things are saved](#where-things-are-saved)
 - [Updating](#updating)
@@ -192,21 +189,6 @@ Every feature with a screen runs both, so a feature isn't done until the audit p
 
 `/appling:design` reviews an existing app: it adds the two files if needed, writes a design test for each main screen, runs it, and lists what to fix, worst first.
 
-## Autopilot
-
-```text
-/appling:autopilot
-```
-
-Tell it once what kinds of apps you build (pick app types, describe them, or name examples like "a running tracker and a recipe app"), how long each run may take (30, 60 or 120 minutes) and how often (every night, weekends, or only when you start it). Then it:
-
-- **plans** from a catalog of 67 features and 29 app types: the features your apps need, prerequisites first, skipping what's already in your library and what needs a real iPhone
-- **practises** in its own practice apps (`~/.appling/autopilot/apps/`): learns features, combines them the way each app type does, tries better versions of weak skills and re-checks old ones
-- **stops** when the time box or its try limit (30 by default) is used up: `appling-try` and `appling-check` refuse more tries
-- **leaves a digest**, with a Mac notification: new skills waiting for your OK, questions, what it parked and what's next
-
-Its rules: it writes only in its practice apps, uses local copies and fakes, never goes online, deploys or spends money, and never lowers the bar: each feature's checks come from a fixed proof sentence in the catalog, plus Apple's accessibility audit. New skills stay unfinished until you keep them with `/appling:autopilot review`. Scheduled runs use macOS's launchd (`appling-autopilot schedule --at 02:00`).
-
 ## All commands
 
 | Command | What it does |
@@ -220,7 +202,7 @@ Its rules: it writes only in its practice apps, uses local copies and fakes, nev
 | `/appling:practice [area]` | Suggest what to learn next and write the specs |
 | `/appling:library [words]` | Search and read your skills |
 | `/appling:graph` | Open the map of everything learned |
-| `/appling:autopilot [setup\|run\|review\|focus\|stop]` | Practise on its own inside a time box, then leave a digest; review what it learned |
+| `/appling:recheck [skills]` | Run the tests of the skills this app uses again, after an Xcode or iOS update, and record the result in each skill |
 | `/appling:design [screen]` | Check screens with Apple's accessibility audit and light, dark and largest-text screenshots, against a checklist from Apple's design guidelines |
 | `/appling:stack <parts>` | Add Supabase, a Cloudflare Worker, GitHub, the Apple Developer account or Sign in with Google, prove them locally, then connect them |
 | `/appling:deploy [part]` | Check, show what will change, ask, then deploy the backend and check it online |
@@ -229,7 +211,6 @@ Claude runs these helper commands for you; you can run them yourself too. Each o
 
 | Helper | What it does |
 |---|---|
-| `appling-autopilot <command>` | Autopilot's catalog, focus, plan, time box, digest, review and schedule |
 | `appling-doctor [--stack]` | Check Xcode, Simulator, Node and the project config; `--stack` also checks Docker, the Supabase tool, gh and signing |
 | `appling-try <feature> [--only Target/Class] [--variant v2] [--with-backend]` | One recorded try: build, test, save the trace; `--with-backend` starts the local Supabase and Worker first |
 | `appling-check <feature> server\|db\|signing\|all` | One recorded backend try: Worker tests, database tests, or a signed build for a real iPhone |

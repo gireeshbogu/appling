@@ -20,7 +20,7 @@ A Claude Code plugin that makes an AI coding agent better at building iPhone app
 - Install: `claude plugin marketplace add gireeshbogu/appling`, then `claude plugin install appling@appling`. Update: `claude plugin update appling@appling`.
 - Team waitlist: GitHub issue form `.github/ISSUE_TEMPLATE/teams-waitlist.yml`. Sign-ups are public issues labelled `teams-waitlist`.
 
-## Commands (plugin 0.6.1)
+## Commands (plugin 0.7.0)
 
 | Command | What it does |
 |---|---|
@@ -30,7 +30,7 @@ A Claude Code plugin that makes an AI coding agent better at building iPhone app
 | `/appling:feature <sentence>` | Confirm checks, then build with a test, recording every try (up to 5) |
 | `/appling:save <feature> <skill>` | Keep a passing feature as a skill, reviewed by the `skill-judge` agent |
 | `/appling:evolve`, `/appling:practice`, `/appling:library`, `/appling:graph` | Improve, learn next, search, see the map (`~/.appling/graph.html`) |
-| `/appling:autopilot [setup\|run\|review\|focus\|stop]` | Practise on its own inside a time box (default 60 min, 30 tries) in practice apps, then a digest; the user keeps or skips each new skill |
+| `/appling:recheck [skills]` | Re-run the tests of the skills this app uses (after an Xcode or iOS update) and log the result in each skill's `proof/rechecks.md` |
 | `/appling:design [screen]` | Apple's accessibility audit and light/dark/largest-text screenshots for each screen, against a checklist from the Human Interface Guidelines |
 | `/appling:stack <parts>` | Add `supabase`, `cloudflare`, `github`, `apple`, `google`: files first, proven locally, then connected online step by step with the user's OK |
 | `/appling:deploy [part]` | Check, show what will change, ask, deploy (`supabase db push`, `wrangler deploy`), check online |
@@ -67,13 +67,17 @@ Setup: the owner's MacBook Pro, macOS 26.6.1, Xcode 26.6, Claude Code 2.1.126 (S
 
 **Next step (owner's call, 11 Dec):** skip the new-user test, since the owner is the user. Test 0.4.0 on the Mac: a new app with `/appling:new`, then `/appling:stack supabase cloudflare github apple`, then one full-stack feature saved as a skill.
 
+## Autopilot removed (0.7.0, 13 Dec 2026)
+
+The owner decided autopilot (0.6.0) was a bad idea: practising from a catalog in fake practice apps makes skills that pass tests but don't carry what makes real apps good (flows, timing, polish), and the review load would grow, not shrink. The real way to learn an app is to use it on an iPhone or watch a recording of it. 0.7.0 removes `/appling:autopilot`, `appling-autopilot`, `lib/autopilot.py`, `templates/catalog/`, the try guard and the hook's practice-app rules (all in git history at 33550eb). Kept: `/appling:recheck`, a small command that re-runs the tests of the skills an app uses after an Xcode or iOS update. "Learn from a recording" (screen-record a flow in an app you admire, turn frames into a feature with checks, compare side by side) was discussed and put aside for now.
+
 ## Mac test, 13 Dec 2026 (0.6.0)
 
 - Reinstall needed: `claude plugin update` said "not found" (the uninstall in the new-user test had run; install hadn't). `marketplace add` + `install` worked.
 - `/appling:new Squish` worked with no Xcode screens and found the signing team. `setup-check` try 1 failed: Apple's accessibility audit said "Contrast nearly passed" on the template's grey `.secondary` subheadline; Claude fixed it and try 2 passed (2 tests). So the 0.5 design files compile and the audit runs. 0.6.1 fixes the template (primary text, body size) and adds the lesson to the design checklist.
-- `~/.appling` was empty and newly created: Wobble's skills (`funhouse_mirror`, `camera_wobble`) are gone. Cause unknown; asked the owner.
+- `~/.appling` was empty and newly created: the old library had been moved to `~/.appling-backup` on 9 Dec, to test as a new user. Both skills were there (`camera_wobble` v2 was never finished: still `.pending`). Restore: `cp -R ~/.appling-backup/library/. ~/.appling/library/`, then `appling-promote --finish camera_wobble`.
 
-## Autopilot (0.6.0, 13 Dec 2026)
+## Autopilot (0.6.0, 13 Dec 2026; removed in 0.7.0)
 
 The owner wants the library to grow without building apps ("user should do less work"). Discussed first: a self-evolving *model* isn't possible with Claude (closed weights) and fully hands-off fails without a trusted evaluator (Darwin Gödel Machine, AlphaEvolve, and NVIDIA's ASPIRE all evolve code or skills against tests; ASPIRE's README calls training "skill refinement instead of gradient descent"). Note: ASPIRE stands for Agentic Skill Programming through Iterative Robot Exploration, not "Advanced Self-Practice..." as written above.
 

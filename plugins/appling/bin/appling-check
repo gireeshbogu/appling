@@ -34,7 +34,6 @@ done
 
 appling_load_config
 root="$(appling_project_root)"
-appling_autopilot_guard "$root"
 server_dir="$root/${APPLING_SERVER_DIR:-server}"
 case "$checks" in *all*)
   checks="$(echo "$checks" | sed 's/all//g')"

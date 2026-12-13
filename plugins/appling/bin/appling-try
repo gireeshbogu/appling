@@ -32,7 +32,6 @@ done
 
 appling_load_config
 [ -n "${APPLING_SCHEME:-}" ] || appling_die "no scheme set. Run /appling:setup first, or write APPLING_SCHEME in $APPLING_DIR/config.env"
-appling_autopilot_guard "$(appling_project_root)"
 container=()
 if [ -n "${APPLING_WORKSPACE:-}" ]; then container=(-workspace "$APPLING_WORKSPACE")
 elif [ -n "${APPLING_PROJECT:-}" ]; then container=(-project "$APPLING_PROJECT"); fi
