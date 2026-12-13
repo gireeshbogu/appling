@@ -46,6 +46,7 @@ Build to this, and check the screenshots against it.
 **Colour and appearance.**
 - Semantic colours (`.primary`, `.secondary`, `Color(.systemBackground)`, `.tint`), so dark mode works without extra code. One accent colour, set in the asset catalogue.
 - Colour is never the only way something is shown (add a symbol or words).
+- Grey text (`.secondary`, `.tertiary`) at small sizes can fail Apple's contrast audit ("Contrast nearly passed"), even though it's a system colour. Use it only for less important text, at `.body` size or larger, or use `.primary`. Learned on the first real Mac run of 0.5.
 - Check the dark-mode screenshot as carefully as the light one.
 
 **Touch and layout.**

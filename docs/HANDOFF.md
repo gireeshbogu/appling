@@ -20,7 +20,7 @@ A Claude Code plugin that makes an AI coding agent better at building iPhone app
 - Install: `claude plugin marketplace add gireeshbogu/appling`, then `claude plugin install appling@appling`. Update: `claude plugin update appling@appling`.
 - Team waitlist: GitHub issue form `.github/ISSUE_TEMPLATE/teams-waitlist.yml`. Sign-ups are public issues labelled `teams-waitlist`.
 
-## Commands (plugin 0.6.0)
+## Commands (plugin 0.6.1)
 
 | Command | What it does |
 |---|---|
@@ -66,6 +66,12 @@ Setup: the owner's MacBook Pro, macOS 26.6.1, Xcode 26.6, Claude Code 2.1.126 (S
 - Reading signing teams from the Apple Development certificate (`security` and `openssl`).
 
 **Next step (owner's call, 11 Dec):** skip the new-user test, since the owner is the user. Test 0.4.0 on the Mac: a new app with `/appling:new`, then `/appling:stack supabase cloudflare github apple`, then one full-stack feature saved as a skill.
+
+## Mac test, 13 Dec 2026 (0.6.0)
+
+- Reinstall needed: `claude plugin update` said "not found" (the uninstall in the new-user test had run; install hadn't). `marketplace add` + `install` worked.
+- `/appling:new Squish` worked with no Xcode screens and found the signing team. `setup-check` try 1 failed: Apple's accessibility audit said "Contrast nearly passed" on the template's grey `.secondary` subheadline; Claude fixed it and try 2 passed (2 tests). So the 0.5 design files compile and the audit runs. 0.6.1 fixes the template (primary text, body size) and adds the lesson to the design checklist.
+- `~/.appling` was empty and newly created: Wobble's skills (`funhouse_mirror`, `camera_wobble`) are gone. Cause unknown; asked the owner.
 
 ## Autopilot (0.6.0, 13 Dec 2026)
 

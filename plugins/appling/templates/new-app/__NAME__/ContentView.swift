@@ -11,9 +11,9 @@ struct ContentView: View {
             Text("__NAME__")
                 .font(.largeTitle.bold())
                 .accessibilityIdentifier("appTitle")
+            // Primary, not .secondary: Apple's contrast audit flags light grey text on white.
             Text("Describe the first feature with /appling:feature")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .font(.body)
                 .multilineTextAlignment(.center)
         }
         .padding()
