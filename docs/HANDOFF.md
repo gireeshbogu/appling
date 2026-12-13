@@ -20,7 +20,7 @@ A Claude Code plugin that makes an AI coding agent better at building iPhone app
 - Install: `claude plugin marketplace add gireeshbogu/appling`, then `claude plugin install appling@appling`. Update: `claude plugin update appling@appling`.
 - Team waitlist: GitHub issue form `.github/ISSUE_TEMPLATE/teams-waitlist.yml`. Sign-ups are public issues labelled `teams-waitlist`.
 
-## Commands (plugin 0.7.0)
+## Commands (plugin 0.7.1)
 
 | Command | What it does |
 |---|---|
@@ -66,6 +66,13 @@ Setup: the owner's MacBook Pro, macOS 26.6.1, Xcode 26.6, Claude Code 2.1.126 (S
 - Reading signing teams from the Apple Development certificate (`security` and `openssl`).
 
 **Next step (owner's call, 11 Dec):** skip the new-user test, since the owner is the user. Test 0.4.0 on the Mac: a new app with `/appling:new`, then `/appling:stack supabase cloudflare github apple`, then one full-stack feature saved as a skill.
+
+## Reuse test in Squish, 13 Dec 2026 (0.7.1)
+
+- Library restored from `~/.appling-backup` (46 files, copied file by file through the device bridge because `cp -R` made locked folders); `camera_wobble` v2 finished after the secret scan and a review (try 5 passed, 2 tests, card complete, no design audit yet). Clutter left by the copy attempts was removed.
+- `/appling:feature Funhouse mirror ...` in Squish: try 1 built but failed Apple's audit with only "Contrast failed", and `appling-shot --launch` couldn't open the app.
+- 0.7.1: `applingAudit` collects every audit issue with the element's id or label (or its frame), saves an `audit-failure` screenshot and fails with one line listing them all (so `errors.txt` keeps it). `appling-shot` now picks the Simulator from `APPLING_DESTINATION` (preferring a booted one), boots it, installs the app from DerivedData if it's missing, and shows simctl's own error. Existing apps get the new `ApplingDesign.swift` when the design skill sees the old one.
+- Still open: whether `/appling:feature` reused `funhouse_mirror` (ask the owner).
 
 ## Autopilot removed (0.7.0, 13 Dec 2026)
 

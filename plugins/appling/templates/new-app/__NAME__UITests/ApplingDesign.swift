@@ -4,13 +4,36 @@ import XCTest
 extension XCTestCase {
     /// Runs Apple's accessibility audit on the screen that's showing. It fails the test for
     /// missing labels, controls too small to tap, low contrast, text that is cut off or
-    /// doesn't grow with the text size setting, and wrong traits. Pass `ignoring:` only with
-    /// a reason written next to it, for example a system screen the app doesn't control.
+    /// doesn't grow with the text size setting, and wrong traits. The failure names each
+    /// problem and the element it's on, and saves a screenshot called "audit-failure".
+    /// Pass `ignoring:` only with a reason written next to it, for example a system screen
+    /// the app doesn't control.
     @MainActor
-    func applingAudit(_ app: XCUIApplication, ignoring: XCUIAccessibilityAuditType = []) throws {
+    func applingAudit(_ app: XCUIApplication, ignoring: XCUIAccessibilityAuditType = [],
+                      file: StaticString = #filePath, line: UInt = #line) throws {
         var types = XCUIAccessibilityAuditType.all
         types.subtract(ignoring)
-        try app.performAccessibilityAudit(for: types)
+        var problems: [String] = []
+        try app.performAccessibilityAudit(for: types) { issue in
+            var element = "the screen"
+            if let el = issue.element {
+                var parts: [String] = []
+                if !el.identifier.isEmpty { parts.append("id \"\(el.identifier)\"") }
+                if !el.label.isEmpty { parts.append("label \"\(el.label)\"") }
+                if parts.isEmpty { parts.append("at \(el.frame.integral)") }
+                element = parts.joined(separator: ", ")
+            }
+            problems.append("\(issue.compactDescription) on \(element): \(issue.detailedDescription)")
+            return true  // collected here, reported together below
+        }
+        guard !problems.isEmpty else { return }
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "audit-failure"
+        shot.lifetime = .keepAlways
+        add(shot)
+        // One line, so appling-try's error summary keeps every problem.
+        let list = problems.enumerated().map { "(\($0.offset + 1)) \($0.element)" }.joined(separator: " ")
+        XCTFail("Accessibility audit found \(problems.count) problem(s): \(list)", file: file, line: line)
     }
 
     /// Saves the same screen in light mode, dark mode and with the largest text size, for a

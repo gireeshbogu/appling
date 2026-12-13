@@ -10,10 +10,43 @@ set -- ${args[@]+"${args[@]}"}
 [ $# -ge 1 ] || { sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 feature="$(appling_slug "$1")"; label="$(appling_slug "${2:-screen}")"
 appling_load_config
+# The Simulator to use: APPLING_SIMULATOR, otherwise the device named in APPLING_DESTINATION
+# (the one appling-try tests on), booted if needed.
+dev="${APPLING_SIMULATOR:-}"
+if [ -z "$dev" ]; then
+  want="$(printf '%s' "${APPLING_DESTINATION:-}" | sed -n 's/.*name=\([^,]*\).*/\1/p')"
+  dev="$(xcrun simctl list devices available -j 2>/dev/null | WANT="$want" python3 -c '
+import json, os, re, sys
+want = os.environ.get("WANT", "")
+best = None
+for runtime, devs in json.load(sys.stdin).get("devices", {}).items():
+    m = re.search(r"iOS-(\d+)-(\d+)", runtime)
+    ver = (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+    for d in devs:
+        if want and d["name"] != want:
+            continue
+        key = (d["state"] == "Booted", ver)
+        if best is None or key > best[0]:
+            best = (key, d["udid"])
+print(best[1] if best else "")' 2>/dev/null)"
+  [ -n "$dev" ] || dev="booted"
+fi
+if [ "$dev" != "booted" ]; then
+  xcrun simctl boot "$dev" >/dev/null 2>&1   # fine if it's already booted
+  xcrun simctl bootstatus "$dev" -b >/dev/null 2>&1
+fi
 if [ "$launch" -eq 1 ]; then
   [ -n "${APPLING_BUNDLE_ID:-}" ] || appling_die "no APPLING_BUNDLE_ID in .appling/config.env"
-  xcrun simctl launch --terminate-running-process "${APPLING_SIMULATOR:-booted}" "$APPLING_BUNDLE_ID" >/dev/null 2>&1 \
-    || appling_die "could not open $APPLING_BUNDLE_ID. Run appling-try first so the app is installed on a booted Simulator."
+  if ! out="$(xcrun simctl launch --terminate-running-process "$dev" "$APPLING_BUNDLE_ID" 2>&1)"; then
+    # Not installed on this Simulator: install the app from the last build, then try again.
+    app="$(ls -dt "$HOME"/Library/Developer/Xcode/DerivedData/"${APPLING_SCHEME:-x}"-*/Build/Products/Debug-iphonesimulator/*.app 2>/dev/null | grep -v -i 'uitests' | head -n 1)"
+    if [ -n "$app" ] && xcrun simctl install "$dev" "$app" >/dev/null 2>&1; then
+      out="$(xcrun simctl launch --terminate-running-process "$dev" "$APPLING_BUNDLE_ID" 2>&1)" \
+        || appling_die "could not open $APPLING_BUNDLE_ID on the Simulator: $out"
+    else
+      appling_die "could not open $APPLING_BUNDLE_ID on the Simulator ($out). Run appling-try first so the app is built."
+    fi
+  fi
   sleep 3
 fi
 try="$(appling_latest_try "$feature")"
@@ -21,6 +54,6 @@ try="$(appling_latest_try "$feature")"
 mkdir -p "$try/screens"
 n=$(ls "$try/screens" 2>/dev/null | wc -l | tr -d ' '); n=$((n + 1))
 f="$try/screens/$(printf '%02d' "$n")-${label:-screen}.png"
-xcrun simctl io "${APPLING_SIMULATOR:-booted}" screenshot "$f" >/dev/null 2>&1 \
+xcrun simctl io "$dev" screenshot "$f" >/dev/null 2>&1 \
   || appling_die "could not take a screenshot. Is a Simulator booted? (xcrun simctl list devices booted)"
 echo "$f"
