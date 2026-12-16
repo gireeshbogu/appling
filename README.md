@@ -4,7 +4,7 @@
 
 Website: https://appling-bpw.pages.dev
 
-AI models have no memory of their own. Tools like Claude now add memory, but it keeps notes. Appling is a Claude Code plugin that keeps proof for your iPhone apps: the plan, the code that passed its test and the lessons, reused in your next app.
+Appling is a Claude Code plugin that makes your AI coding agent learn to build iPhone apps. It practises each feature until a test passes, keeps what works as a skill with your OK, and improves it over time, so every app you ship makes it better at the next.
 
 - **You describe it.** Say what a feature should do in one sentence. Appling turns it into acceptance checks, and you confirm what "done" means.
 - **1. Try and record.** Your agent builds the feature in the iPhone Simulator with a test, records every try (the code, the screens, the logs) and keeps fixing until the test passes.
